@@ -1430,8 +1430,156 @@ function applyLang(lang,announce){
 /* ---------- state ---------- */
 var S={lang:"ko",level:3,hearts:5,gems:20,streak:1,xp:0,answeredToday:0,lesson:1,totalLessons:93,
        quiz:null,lastResult:null,questsDone:{},listenCorrect:0,bestCombo:0,ability:null,weakArea:null,
-       lessonStars:{},lessonReports:{},
+       lessonStars:{},lessonReports:{},lastStudyDate:null,questDate:null,
        rl:{byKey:{},total:0,pending:[]},dayPlan:null};
+
+/* ---------- 학습 이력 저장 ----------
+   예전에는 상태가 메모리에만 있어 새로고침하거나 다시 들어오면
+   1차시로 초기화됐다. 완료 차시·별·차시별 리포트·강화학습 기록·
+   풀다 만 차시까지 이 기기의 브라우저에 저장해 이어지게 한다.
+   문제 객체는 통째로 넣지 않고 문제 번호(qIdx)만 저장한 뒤
+   불러올 때 QUESTIONS에서 다시 연결한다. */
+var HISTORY_KEY="solpik-history-v1";
+function todayKey(offsetDays){
+  var d=new Date();d.setDate(d.getDate()+(offsetDays||0));
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
+function serResult(r){
+  return r&&r.q?{qIdx:r.q.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked)}:null;
+}
+function deResult(r){
+  if(!r||typeof r.qIdx!=="number"||!QUESTIONS[r.qIdx])return null;
+  return {q:QUESTIONS[r.qIdx],ok:!!r.ok,picked:(r.picked==null?null:r.picked)};
+}
+function deResults(list){
+  var out=[];
+  if(Array.isArray(list))list.forEach(function(r,i){var d=deResult(r);if(d)out[i]=d;});
+  return out;
+}
+function serReport(rep){
+  if(!rep)return null;
+  return {lesson:rep.lesson,correct:rep.correct,acc:rep.acc,xp:rep.xp,best:rep.best,
+    stars:rep.stars,level:rep.level,ability:rep.ability,
+    results:(rep.results||[]).map(serResult)};
+}
+function deReport(rep){
+  if(!rep||typeof rep.lesson!=="number")return null;
+  return {lesson:rep.lesson,correct:rep.correct||0,acc:rep.acc||0,xp:rep.xp||0,
+    best:rep.best||0,stars:rep.stars||0,level:rep.level||3,
+    ability:(typeof rep.ability==="number"?rep.ability:null),
+    results:deResults(rep.results)};
+}
+function validSeq(seq){
+  if(!Array.isArray(seq)||seq.length!==QUESTIONS.length)return false;
+  var seen={};
+  for(var i=0;i<seq.length;i++){
+    if(typeof seq[i]!=="number"||!QUESTIONS[seq[i]]||seen[seq[i]])return false;
+    seen[seq[i]]=true;
+  }
+  return true;
+}
+function serQuiz(quiz){
+  if(!quiz)return null;
+  return {i:quiz.i,correct:quiz.correct,combo:quiz.combo,best:quiz.best,xp:quiz.xp,
+    results:(quiz.results||[]).map(serResult),selected:quiz.selected,
+    orderPicked:(quiz.orderPicked||[]).slice(),checked:!!quiz.checked,
+    lesson:quiz.lesson,ability:quiz.ability,seq:(quiz.seq||[]).slice(),
+    weak:quiz.weak||{},weakType:quiz.weakType||{},adaptNote:quiz.adaptNote||"stay",
+    nextReason:quiz.nextReason||"new",states:quiz.states||[],
+    slotReason:quiz.slotReason||{},variants:quiz.variants||{},
+    due:(quiz.due||[]).filter(function(d){return d&&!d.placed;})};
+}
+function deQuiz(quiz){
+  if(!quiz||!validSeq(quiz.seq)||typeof quiz.lesson!=="number")return null;
+  return {i:Math.max(0,Math.min(QUESTIONS.length-1,quiz.i||0)),
+    correct:quiz.correct||0,combo:quiz.combo||0,best:quiz.best||0,xp:quiz.xp||0,
+    results:deResults(quiz.results),
+    selected:(quiz.selected==null?null:quiz.selected),
+    orderPicked:Array.isArray(quiz.orderPicked)?quiz.orderPicked.slice():[],
+    checked:!!quiz.checked,advancing:false,lesson:quiz.lesson,
+    ability:(typeof quiz.ability==="number"?quiz.ability:2),
+    seq:quiz.seq.slice(),weak:quiz.weak||{},weakType:quiz.weakType||{},
+    adaptNote:quiz.adaptNote||"stay",nextQ:null,nextReason:quiz.nextReason||"new",
+    states:Array.isArray(quiz.states)?quiz.states:[],
+    slotReason:quiz.slotReason||{},variants:quiz.variants||{},
+    due:Array.isArray(quiz.due)?quiz.due.filter(function(d){
+      return d&&QUESTIONS[d.qIdx];}):[],
+    lastSchedule:null};
+}
+function saveHistory(){
+  try{
+    var reports={};
+    Object.keys(S.lessonReports).forEach(function(k){
+      reports[k]=serReport(S.lessonReports[k]);
+    });
+    localStorage.setItem(HISTORY_KEY,JSON.stringify({
+      v:1,lang:S.lang,level:S.level,hearts:S.hearts,gems:S.gems,
+      streak:S.streak,xp:S.xp,answeredToday:S.answeredToday,lesson:S.lesson,
+      questsDone:S.questsDone,listenCorrect:S.listenCorrect,
+      bestCombo:S.bestCombo,ability:S.ability,weakArea:S.weakArea,
+      lessonStars:S.lessonStars,lessonReports:reports,
+      lastResult:serReport(S.lastResult),
+      lastStudyDate:S.lastStudyDate,questDate:S.questDate,
+      rl:S.rl,dayPlan:S.dayPlan,quiz:serQuiz(S.quiz)
+    }));
+  }catch(e){/* 저장 공간이 막혀 있어도 학습 자체는 계속된다 */}
+}
+function loadHistory(){
+  var raw=null;
+  try{raw=localStorage.getItem(HISTORY_KEY);}catch(e){}
+  if(!raw)return;
+  var d=null;
+  try{d=JSON.parse(raw);}catch(e){return;}
+  if(!d||typeof d!=="object")return;
+  if(I18N[d.lang])S.lang=d.lang;
+  if([3,4,5,6].indexOf(d.level)>=0)S.level=d.level;
+  ["hearts","gems","streak","xp","answeredToday","listenCorrect","bestCombo"]
+    .forEach(function(k){if(typeof d[k]==="number"&&isFinite(d[k]))S[k]=d[k];});
+  S.hearts=Math.max(0,Math.min(5,S.hearts));
+  if(typeof d.lesson==="number")S.lesson=Math.max(1,Math.min(94,Math.round(d.lesson)));
+  if(d.questsDone&&typeof d.questsDone==="object")S.questsDone=d.questsDone;
+  if(typeof d.ability==="number")S.ability=d.ability;
+  if(typeof d.weakArea==="string")S.weakArea=d.weakArea;
+  if(d.lessonStars&&typeof d.lessonStars==="object")S.lessonStars=d.lessonStars;
+  if(d.lessonReports&&typeof d.lessonReports==="object"){
+    Object.keys(d.lessonReports).forEach(function(k){
+      var rep=deReport(d.lessonReports[k]);
+      if(rep&&rep.lesson>=1&&rep.lesson<=93)S.lessonReports[rep.lesson]=rep;
+    });
+  }
+  S.lastResult=deReport(d.lastResult);
+  if(typeof d.lastStudyDate==="string")S.lastStudyDate=d.lastStudyDate;
+  if(typeof d.questDate==="string")S.questDate=d.questDate;
+  if(d.rl&&typeof d.rl==="object"){
+    if(d.rl.byKey&&typeof d.rl.byKey==="object")S.rl.byKey=d.rl.byKey;
+    if(typeof d.rl.total==="number")S.rl.total=d.rl.total;
+    if(Array.isArray(d.rl.pending))S.rl.pending=d.rl.pending.filter(function(p){
+      return p&&QUESTIONS[p.qIdx];});
+  }
+  if(d.dayPlan&&validSeq(d.dayPlan.seq)&&typeof d.dayPlan.lesson==="number")
+    S.dayPlan={lesson:d.dayPlan.lesson,seq:d.dayPlan.seq.slice(),
+      slotReason:d.dayPlan.slotReason||{},variants:d.dayPlan.variants||{}};
+  S.quiz=deQuiz(d.quiz);
+  /* 날짜가 바뀌면 오늘 퀘스트만 새로 세고, 학습 이력은 그대로 둔다.
+     연속 학습은 어제까지 이어졌으면 유지, 이틀 이상 비면 끊긴 것으로 본다. */
+  if(S.questDate!==todayKey()){
+    S.questDate=todayKey();
+    S.answeredToday=0;S.listenCorrect=0;S.bestCombo=0;S.questsDone={};
+  }
+  if(S.lastStudyDate&&S.lastStudyDate<todayKey(-1))S.streak=0;
+}
+/* 문제를 풀 때마다 오늘 학습한 것으로 기록해 연속 일수를 잇는다 */
+function markStudyDay(){
+  var today=todayKey();
+  if(S.questDate!==today){
+    S.questDate=today;
+    S.answeredToday=0;S.listenCorrect=0;S.bestCombo=0;S.questsDone={};
+  }
+  if(S.lastStudyDate!==today){
+    S.streak=(S.lastStudyDate===todayKey(-1))?S.streak+1:1;
+    S.lastStudyDate=today;
+  }
+}
 var QUESTS=[
  {id:"q10",icon:"target",color:"#7e3ff2",titleKey:"questQ10",goal:10,get:function(){return Math.min(S.answeredToday,10)}},
  {id:"qcombo",icon:"flame",color:"#ff7a00",titleKey:"questCombo",goal:3,get:function(){return Math.min(S.bestCombo,3)}},
@@ -1457,6 +1605,7 @@ function renderStats(){
   if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
   renderTodayLesson();
   renderQuests();
+  saveHistory();
 }
 /* 제목은 "몇 차시 오늘의 문항" — 몇 차시만 이전 멘트에 있던 보라색으로,
    아래 멘트는 차시 표기 없이 한 문장으로 이어진다 */
@@ -1685,7 +1834,7 @@ function levelChips(el,cb){
     return '<button class="chip'+(l===S.level?" sel":"")+'" data-level="'+l+'">'+l+'급</button>';
   }).join("");
   el.querySelectorAll(".chip").forEach(function(c){
-    c.addEventListener("click",function(){S.level=+c.dataset.level;SFX.select();cb();});
+    c.addEventListener("click",function(){S.level=+c.dataset.level;SFX.select();saveHistory();cb();});
   });
 }
 function renderLevel(){
@@ -2155,7 +2304,7 @@ function startQuiz(){
   if(quizInProgress()){
     /* 나가기 전에 풀던 문제·답·콤보·XP를 그대로 이어서 보여준다 */
     S.quiz.advancing=false;
-    show("quiz");renderQuestion();
+    show("quiz");renderQuestion();saveHistory();
     return;
   }
   var lesson=Math.min(S.lesson,93),ability=initialAbility(lesson);
@@ -2174,7 +2323,7 @@ function startQuiz(){
     weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"new",states:[],
     slotReason:plan._slotReason||{},variants:plan._variants||{},
     due:(plan._due||[]).filter(function(d){return !d.placed}),lastSchedule:null};
-  show("quiz");renderQuestion();
+  show("quiz");renderQuestion();saveHistory();
 }
 
 function refillHearts(){
@@ -2287,7 +2436,7 @@ function goToQuestion(pos){
   if("speechSynthesis" in window)speechSynthesis.cancel();
   SFX.whoosh();
   quiz.i=pos;
-  renderQuestion();
+  renderQuestion();saveHistory();
   window.scrollTo({top:0});
 }
 $("#quiz-nav").addEventListener("click",function(e){
@@ -2394,12 +2543,14 @@ function renderQuestion(){
       $$("#q-body .opt").forEach(function(x){x.classList.remove("sel")});
       o.classList.add("sel");S.quiz.selected=+o.dataset.opt;
       $("#btn-check").disabled=false;
+      saveCurrentState();saveHistory();
     });
   });
   $$("#q-body .tile").forEach(function(t){
     t.addEventListener("click",function(){
       if(S.quiz.checked||t.classList.contains("used"))return;SFX.pop();
       t.classList.add("used");S.quiz.orderPicked.push(+t.dataset.tile);renderOrderLine();
+      saveCurrentState();saveHistory();
     });
   });
   var lb=$("#btn-listen");
@@ -2449,6 +2600,7 @@ function renderOrderLine(){
         var orig=document.querySelector('#tiles .tile[data-tile="'+removed+'"]');
         if(orig)orig.classList.remove("used");
         renderOrderLine();
+        saveCurrentState();saveHistory();
       });
     });
   }
@@ -2544,6 +2696,7 @@ function gradeAnswer(timedOut){
   stopQTimer(true); /* 채점하면 해설 읽는 동안 타이머는 멈춘다 */
   $("#q-timer").classList.add("stopped");
   quiz.checked=true;
+  markStudyDay();
   S.answeredToday++;
   var gained=0,prevCombo=quiz.combo;
   if(ok){
@@ -2587,7 +2740,7 @@ function gradeAnswer(timedOut){
     if(prevCombo>=2)comboBanner("<span>"+t("comboBroken",{n:prevCombo})+"</span>","broken");
   }
   }catch(e){/* motion must never block progress */}
-  updateCombo();renderStats();checkQuests();
+  updateCombo();renderStats();checkQuests();saveHistory();
   btn.disabled=false; /* combo banner is click-through; Continue always works */
   /* no page scroll here: the feedback bar is fixed to the bottom, and
      smooth-scrolling the page made the next question jump back to the top */
@@ -2620,7 +2773,7 @@ function nextQuestion(){
     var target=nextUnanswered(quiz,quiz.i);
     if(target<0){finishQuiz();return;}
     if(S.hearts<=0)refillHearts(); /* no game over: refill and keep going */
-    quiz.i=target;renderQuestion();
+    quiz.i=target;renderQuestion();saveHistory();
     window.scrollTo({top:0});
   }
   if(reducedMotion()){go();return;}
@@ -2634,7 +2787,8 @@ $("#btn-quit").addEventListener("click",function(){
   stopQTimer(true); /* 나가 있는 동안은 세지 않고, 돌아오면 이어서 센다 */
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
-  if(S.quiz)S.quiz.advancing=false; /* 나가도 오늘 세트는 그대로 고정 */
+  if(S.quiz){S.quiz.advancing=false;saveCurrentState();} /* 나가도 오늘 세트는 그대로 고정 */
+  saveHistory();
   clearQuizOverlays();
   if("speechSynthesis" in window)speechSynthesis.cancel();
   toast(t("quitToast"));
@@ -2719,6 +2873,7 @@ function finishQuiz(){
   renderStats();checkQuests();renderReport();
   if(acc>=70){SFX.fanfare();confetti(90);}else SFX.combo();
   renderLevel(); /* also refreshes the translated hero line for the next lesson */
+  saveHistory();
 }
 $("#btn-result-home").addEventListener("click",function(){SFX.click();show("home")});
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
@@ -2790,7 +2945,20 @@ document.addEventListener("click",function(e){
 });
 
 /* ---------- init ---------- */
-renderPath();renderTypes("listen");applyLang("ko");renderReport();
+loadHistory();
+renderPath();renderTypes("listen");applyLang(S.lang);renderReport();
+saveHistory();
+/* 창을 닫거나 다른 앱으로 넘어갈 때도 풀다 만 상태를 남긴다 */
+function persistOnLeave(){
+  if(S.quiz){stopQTimer(true);saveCurrentState();}
+  saveHistory();
+}
+window.addEventListener("pagehide",persistOnLeave);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")persistOnLeave();
+  else if(S.quiz&&!S.quiz.checked&&$("#view-quiz").classList.contains("on"))
+    startQTimer(); /* 돌아오면 저장해 둔 남은 시간부터 다시 센다 */
+});
 })();
 </script>
 </body>

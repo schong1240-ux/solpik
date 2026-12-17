@@ -392,10 +392,10 @@ body.quizzing .bottomnav{display:none}
 @keyframes barup{from{transform:translateY(105%)}to{transform:translateY(0)}}
 @keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(126,63,242,.45)}100%{box-shadow:0 0 0 18px rgba(126,63,242,0)}}
 .app.shake{animation:appshake .42s ease}
-.feedback .fb-face.celebrate{animation:celebrate .85s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 14px rgba(255,200,0,.85))}
+.feedback .fb-face.celebrate{animation:celebrate 1.25s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 14px rgba(255,200,0,.85))}
 .feedback .fb-face.sad{animation:sad .8s ease;filter:saturate(.55)}
 .feedback.on{animation:fadein .25s ease}
-.checkbar.good,.checkbar.bad{animation:barup .32s cubic-bezier(.34,1.4,.64,1)}
+.checkbar.good,.checkbar.bad{animation:barup .55s cubic-bezier(.22,1,.36,1)}
 .opt{position:relative}
 .opt.right{animation:optpop .5s cubic-bezier(.34,1.56,.64,1)}
 .opt.right::after,.opt.wrong::after{position:absolute;right:14px;top:50%;margin-top:-15px;width:30px;height:30px;border-radius:50%;
@@ -415,7 +415,7 @@ body.quizzing .bottomnav{display:none}
 .combo-banner.big{font-size:34px;padding:16px 30px 16px 20px;background:linear-gradient(135deg,#7e3ff2,#ff6a00);box-shadow:0 7px 0 #5e2bb8,0 16px 34px rgba(126,63,242,.45)}
 .combo-banner.big svg{width:46px;height:46px}
 .combo-banner.broken{background:#8a84a3;box-shadow:0 6px 0 #625d7d,0 14px 28px rgba(0,0,0,.25);font-size:21px}
-.combo-banner.show{animation:combopop 1.35s cubic-bezier(.34,1.4,.64,1) forwards}
+.combo-banner.show{animation:combopop 1.8s cubic-bezier(.34,1.4,.64,1) forwards}
 .burst{position:fixed;z-index:97;pointer-events:none}
 .burst i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:3px;animation:burstfly .85s cubic-bezier(.17,.84,.44,1) forwards}
 .burst i.star{border-radius:0;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);width:17px;height:17px}
@@ -1604,12 +1604,12 @@ function xpBolt(gained,combo){
   var dx=0,dy=-120;
   var anim=el.animate([
     {transform:"translate(-50%,-50%) scale(.3) rotate(-14deg)",opacity:0,offset:0},
-    {transform:"translate(-50%,-58%) scale(1.28) rotate(3deg)",opacity:1,offset:.32},
-    {transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1,offset:.55},
+    {transform:"translate(-50%,-58%) scale(1.28) rotate(3deg)",opacity:1,offset:.16},
+    {transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1,offset:.34},
     {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.32) rotate(10deg)",opacity:0,offset:1}
-  ],{duration:1080,easing:"cubic-bezier(.34,1.3,.64,1)",fill:"forwards"});
+  ],{duration:1750,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
   anim.onfinish=land;
-  setTimeout(function(){if(el.parentNode)land();},1300);
+  setTimeout(function(){if(el.parentNode)land();},1950);
 }
 function countUp(el,val,suffix){
   if(!el)return;
@@ -1630,7 +1630,7 @@ function comboBanner(html,cls){
   clearTimeout(comboTimer);
   b.className="combo-banner";void b.offsetWidth;
   b.innerHTML=html;b.className="combo-banner show "+(cls||"");
-  comboTimer=setTimeout(function(){b.className="combo-banner";b.innerHTML="";},1400);
+  comboTimer=setTimeout(function(){b.className="combo-banner";b.innerHTML="";},1850);
 }
 function burstAt(x,y,n){
   var box=document.createElement("div");box.className="burst";

@@ -726,6 +726,44 @@ html,body{overflow-x:clip;max-width:100%}
   width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .checkbar #btn-check{align-self:stretch}
 .sheet{box-sizing:border-box;width:min(480px,100%)}
+/* 학습 시작하기 버튼: 네모난 버튼 모양 그대로, 아래쪽을 기준으로
+   테두리가 살짝 퍼져나가며 옅어지는 물결 모션. 두 겹이 번갈아
+   퍼진다 (학습 계속하기일 때도 동일) */
+.btn-start{overflow:visible}
+.btn-start::before,.btn-start::after{content:"";position:absolute;inset:0;
+  width:auto;height:auto;background:none;box-sizing:border-box;
+  border-radius:14px;pointer-events:none;
+  border:2.5px solid rgba(126,63,242,.55);
+  transform-origin:50% 100%;transform:scale(1,1);opacity:0;
+  animation:startripple 2.6s ease-out infinite}
+.btn-start::after{animation-delay:1.3s}
+@keyframes startripple{
+  0%{transform:scale(1,1);opacity:.9}
+  70%{opacity:.35}
+  100%{transform:scale(1.018,1.3);opacity:0}}
+/* 홈 비율 조정: 위쪽 오늘의 학습을 조금 넓히고, 아래 학습 여정은
+   조금 줄인다. 합친 높이는 그대로라 한 화면에 들어간다 */
+#view-home .hero{padding:14px}
+#view-home .hero-face{width:60px;height:62px}
+#view-home .hero-text>b{font-size:21px}
+#view-home .hero-text>span{font-size:14px}
+#view-home .today-panel{padding:14px;margin-top:12px}
+#view-home .today-panel h2{font-size:20px}
+#view-home .today-panel .meta{margin:8px 0}
+#view-home .pill{font-size:12.5px;padding:4px 10px}
+#view-home .today-lesson{font-size:13px;line-height:1.5;margin-bottom:10px}
+#view-home .gbar{height:12px;margin-bottom:10px}
+#view-home .btn{min-height:52px;font-size:18px}
+/* 여정은 고정 높이로 줄이고, 남은 높이는 위쪽 오늘의 학습이 가져간다 */
+#view-home .hero{flex:1;display:flex;flex-direction:column}
+#view-home .today-panel{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+#view-home #path-mini{flex:none}
+#view-home .journey{flex:none;height:236px;min-height:0;padding:8px 0}
+#view-home .journey-track{padding-top:34px}
+#view-home .track-line{top:59.5px}
+#view-home .stage .schar{width:34px;height:36px;top:-34px}
+#view-home .stage .slabel{margin-top:5px;min-height:24px}
+#view-home .jbar-labels{margin-top:2px}
 </style>
 </head>
 <body>
@@ -1375,7 +1413,7 @@ function applyLang(lang,announce){
 /* ---------- state ---------- */
 var S={lang:"ko",level:3,hearts:5,gems:20,streak:1,xp:0,answeredToday:0,lesson:1,totalLessons:93,
        quiz:null,lastResult:null,questsDone:{},listenCorrect:0,bestCombo:0,ability:null,weakArea:null,
-       lessonStars:{},
+       lessonStars:{},lessonReports:{},
        rl:{byKey:{},total:0,pending:[]},dayPlan:null};
 var QUESTS=[
  {id:"q10",icon:"target",color:"#7e3ff2",titleKey:"questQ10",goal:10,get:function(){return Math.min(S.answeredToday,10)}},
@@ -1394,6 +1432,8 @@ function renderStats(){
   $("#goal-text").textContent=done+" / 10 "+t("questions");
   $("#goal-fill").style.width=(done*10)+"%";
   $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");
+  var sb=$("#btn-start-today");
+  if(sb)sb.textContent=quizInProgress()?(RESUME_LABEL[S.lang]||RESUME_LABEL.ko):t("start");
   renderTodayLesson();
   renderQuests();
 }
@@ -1408,6 +1448,9 @@ var TODAY_TITLE={
   th:'<span class="lesson-no">บทเรียนที่ {n}</span> · ข้อวันนี้',
   mn:'<span class="lesson-no">{n}-р хичээл</span> · Өнөөдрийн асуулт',
   fr:'<span class="lesson-no">Leçon {n}</span> · Questions du jour'};
+/* 풀다 만 차시가 있으면 시작 버튼이 이어하기로 바뀐다 */
+var RESUME_LABEL={ko:"학습 계속하기",en:"Continue learning",zh:"继续学习",ja:"続きを学習する",
+  vi:"Học tiếp",th:"เรียนต่อ",mn:"Үргэлжлүүлэн сурах",fr:"Continuer"};
 /* 오늘 멘트: 고정 문구가 아니라 오늘 실제 출제 계획의 유형으로 매일 바뀌고,
    출제 사유와 한 문장으로 이어진다 (한국어는 "~나오고 ~했어요" 연결형) */
 var TODAY_TYPES={
@@ -1838,8 +1881,11 @@ document.addEventListener("click",function(e){
   if(key==="half"){toast(t("toastHalf"));return;}
   var n=+key.slice(1),st=lessonState(n),d=lessonData(n);
   var head=d?t("lesson",{n:n})+" · "+lessonThemeText(d)+" · "+bandLabel(d.band)+" — ":"";
-  if(st==="now")toast(head+t("toastStageNow",{n:n}));
-  else if(st==="done")toast(head+t("toastStageDone",{n:n,m:Math.min(S.lesson,93)}));
+  /* 현재 차시를 누르면 풀던 학습이 그대로 이어지고(안 풀었으면 시작),
+     끝난 차시를 누르면 그 차시의 리포트가 열린다 */
+  if(st==="now"){startQuiz();return;}
+  if(st==="done"&&S.lessonReports[n]){openLessonReport(n);return;}
+  if(st==="done")toast(head+t("toastStageDone",{n:n,m:Math.min(S.lesson,93)}));
   else toast(head+t("toastStageLock",{n:n,m:Math.min(S.lesson,93)}));
 });
 
@@ -1880,7 +1926,8 @@ function initialAbility(lesson){
      섞여 나온다(강화).
    · 아직 안 본 유형과 약한 유형일수록 뽑힐 가중치가 크고, 다 맞힌
      유형도 가중치가 0이 되지 않아 계속 섞인다.
-   · 같은 유형은 한 차시에 최대 3번, 바로 이어서 나오지 않는다.
+   · 같은 문제는 한 차시에 두 번 나오지 않는다. 한 차시 10문항은
+     서로 다른 문제 10개로만 뽑는다(복습·강화 예약도 마찬가지).
    · 다시 나올 때는 보기 순서를 섞어 위치 암기를 막는다. */
 function rlRec(q){
   var k=qKey(q);
@@ -1888,7 +1935,7 @@ function rlRec(q){
   return S.rl.byKey[k];
 }
 function rlWeight(q,target,sessionCount){
-  if(sessionCount>=3)return 0;
+  if(sessionCount>=1)return 0;                            /* 한 차시에 같은 문제 중복 금지 */
   var r=S.rl.byKey[qKey(q)],w;
   if(!r||!r.seen)w=3.0;                                   /* 새 유형 */
   else{
@@ -1896,7 +1943,6 @@ function rlWeight(q,target,sessionCount){
     if(r.mastery>0.85&&r.streak>=3)w=0.6;                 /* 다 익혀도 0은 아님 */
   }
   w*=Math.exp(-Math.abs(bandScore(q.band)-target)*0.7);   /* 수준 적합도 */
-  if(sessionCount===2)w*=0.25;else if(sessionCount===1)w*=0.7;
   return w;
 }
 function seededRng(seed){
@@ -1910,7 +1956,10 @@ function pickWeighted(target,counts,prevIdx,rng){
     if(q.qIdx===prevIdx)w*=0.05;                          /* 연속 출제 방지 */
     total+=w;return w;
   });
-  if(total<=0)return Math.floor(rng()*QUESTIONS.length);
+  if(total<=0){ /* 남은 후보가 없을 때도 이미 나온 문제는 다시 뽑지 않는다 */
+    for(var u=0;u<QUESTIONS.length;u++)if(!counts[u])return u;
+    return 0;
+  }
   var x=rng()*total;
   for(var i=0;i<ws.length;i++){x-=ws[i];if(x<=0)return i;}
   return ws.length-1;
@@ -1964,7 +2013,9 @@ function fillRemaining(quiz,target,rng){
   });
   var repeatCap=Math.max(1,Math.ceil(slots.length*0.6));
   /* 예약 처리: 틀린 유형 먼저, 그다음 맞은 유형 */
-  var due=quiz.due.filter(function(d){return !d.placed})
+  var dueSeen={};
+  var due=quiz.due.filter(function(d){
+      if(d.placed||dueSeen[d.qIdx])return false;dueSeen[d.qIdx]=true;return true;})
     .sort(function(a,b){return (a.reason==="retry"?0:1)-(b.reason==="retry"?0:1)||a.dueAt-b.dueAt;});
   due.forEach(function(d){
     var j=d.dueAt-answered;                 /* 몇 문제 뒤에 나올지 */
@@ -1974,7 +2025,7 @@ function fillRemaining(quiz,target,rng){
       else j=slots.length-1;
     }
     if(repeatN>=repeatCap&&d.reason!=="retry")return;
-    if((counts[d.qIdx]||0)>=3)return;
+    if(counts[d.qIdx])return; /* 이번 차시에 이미 앉은 문제는 예약으로도 중복 출제하지 않는다 */
     j=Math.max(0,j);
     var placed=-1;
     for(var off=0;off<slots.length&&placed<0;off++){
@@ -2012,6 +2063,17 @@ function initialSeq(ability){
             variants:{},states:{},due:S.rl.pending.map(function(d){
               return {qIdx:d.qIdx,dueAt:d.dueAt,reason:d.reason,placed:false};})};
   fillRemaining(quiz,ability,rng);
+  /* 마지막 안전장치: 어떤 경로로든 중복·빈 칸이 생기면 아직 안 나온
+     문제로 바꿔 한 차시 10문항이 전부 서로 다른 문제가 되게 한다 */
+  var inSeq={},missing=[];
+  quiz.seq.forEach(function(x){if(x!=null)inSeq[x]=true;});
+  for(var mi=0;mi<QUESTIONS.length;mi++)if(!inSeq[mi])missing.push(mi);
+  var seenOnce={};
+  quiz.seq.forEach(function(x,slot){
+    if(x==null||seenOnce[x]){
+      if(missing.length)setSlot(quiz,slot,missing.shift(),quiz.slotReason[slot]||"new");
+    }else seenOnce[x]=true;
+  });
   quiz._variants=quiz.variants;quiz._slotReason=quiz.slotReason;quiz._due=quiz.due;
   initialSeq._last=quiz;
   return quiz.seq.slice();
@@ -2055,12 +2117,24 @@ function adaptAfterAnswer(quiz,q,ok){
     :bandScore(quiz.nextQ.band)>bs?"up"
     :bandScore(quiz.nextQ.band)<bs&&!ok?"down":"stay";
 }
+/* 현재 차시를 풀다 만 상태인지: 여정에서 현재 차시를 눌러도, 위쪽
+   학습하기 버튼을 눌러도 똑같이 이 상태 그대로 이어진다 */
+function quizInProgress(){
+  return !!(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93)&&
+    S.quiz.results.filter(Boolean).length<QUESTIONS.length);
+}
 function startQuiz(){
   closeSheet();
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
   clearQuizOverlays();
   if(S.hearts<=0)refillHearts();
+  if(quizInProgress()){
+    /* 나가기 전에 풀던 문제·답·콤보·XP를 그대로 이어서 보여준다 */
+    S.quiz.advancing=false;
+    show("quiz");renderQuestion();
+    return;
+  }
   var lesson=Math.min(S.lesson,93),ability=initialAbility(lesson);
   if(!S.dayPlan||S.dayPlan.lesson!==lesson){
     /* 하루 세트는 시작할 때 한 번만 정해지고 그날은 바뀌지 않는다.
@@ -2456,37 +2530,37 @@ $("#btn-quit").addEventListener("click",function(){
   toast(t("quitToast"));
   show("home");renderStats();
 });
-function finishQuiz(){
-  var quiz=S.quiz,acc=Math.round(quiz.correct/QUESTIONS.length*100);
-  S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
-  S.ability=quiz.ability;
-  var weakAreas=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});
-  S.weakArea=weakAreas.length?weakAreas[0]:null;
-  S.lastResult={correct:quiz.correct,acc:acc,xp:quiz.xp,best:quiz.best,results:quiz.results,level:S.level,ability:quiz.ability};
+/* 끝난 차시의 리포트 제목: 여정에서 그 차시를 누르면 이 화면이 다시 열린다 */
+var LESSON_REPORT_LABEL={ko:"{n}차시 리포트",en:"Lesson {n} report",zh:"第{n}课报告",
+  ja:"{n}課レポート",vi:"Báo cáo Bài {n}",th:"รายงานบทที่ {n}",
+  mn:"{n}-р хичээлийн тайлан",fr:"Rapport de la leçon {n}"};
+function renderLessonResult(rep,isReplay){
+  var acc=rep.acc,stars=rep.stars;
   $("#result-face").src=imgSrc(acc>=70?"piki-yellow":acc>=40?"piki-green":"piki-blue");
-  $("#result-title").textContent=t(acc===100?"resultPerfect":acc>=70?"resultDone":acc>=40?"resultGood":"resultKeep");
+  $("#result-title").textContent=isReplay
+    ?(LESSON_REPORT_LABEL[S.lang]||LESSON_REPORT_LABEL.ko).split("{n}").join(rep.lesson)
+    :t(acc===100?"resultPerfect":acc>=70?"resultDone":acc>=40?"resultGood":"resultKeep");
   var rf=$("#result-face");rf.classList.remove("celebrate");void rf.offsetWidth;if(acc>=40)rf.classList.add("celebrate");
-  var finishedLesson=quiz.lesson;
-  var stars=starCount(acc);
-  S.lessonStars[finishedLesson]=stars;
-  S.lastResult.stars=stars;
   var rs=$("#result-stars");
   rs.setAttribute("role","img");rs.setAttribute("aria-label","★ "+stars+" / 3");
   rs.innerHTML=starsHtml(stars,"");
-  if(S.lesson===finishedLesson&&S.lesson<=93)S.lesson++;
-  renderPath();
-  var nextData=lessonData(Math.min(S.lesson,93));
-  $("#result-sub").innerHTML=t("resultSub",{n:finishedLesson})+"<br>"+
-    (S.lesson>93?t("resultAllDone")
-      :t("resultNext",{n:S.lesson})+(nextData?" "+lessonThemeText(nextData)+" · "+bandLabel(nextData.band):""));
-  S.gems+=5;popStat("#stat-gem");
-  countUp($("#r-xp"),quiz.xp,"");
+  if(isReplay){
+    var d=lessonData(rep.lesson);
+    $("#result-sub").innerHTML=(d?lessonThemeText(d)+" · "+bandLabel(d.band)+"<br>":"")+
+      t("correctOf",{a:rep.correct,b:QUESTIONS.length});
+  }else{
+    var nextData=lessonData(Math.min(S.lesson,93));
+    $("#result-sub").innerHTML=t("resultSub",{n:rep.lesson})+"<br>"+
+      (S.lesson>93?t("resultAllDone")
+        :t("resultNext",{n:S.lesson})+(nextData?" "+lessonThemeText(nextData)+" · "+bandLabel(nextData.band):""));
+  }
+  countUp($("#r-xp"),rep.xp,"");
   countUp($("#r-acc"),acc,"%");
-  $("#r-acc-sub").textContent=t("correctOf",{a:quiz.correct,b:QUESTIONS.length});
-  $("#r-combo").textContent=quiz.best;
+  $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:QUESTIONS.length});
+  $("#r-combo").textContent=rep.best;
   /* type breakdown */
   var byType={};
-  quiz.results.forEach(function(r){
+  rep.results.forEach(function(r){
     var k=r.q.area+" · "+r.q.type;
     byType[k]=byType[k]||{ok:0,n:0,label:typeNoLabel(r.q)+" · "+typeLabel(r.q.type)};
     byType[k].n++;if(r.ok)byType[k].ok++;
@@ -2495,7 +2569,7 @@ function finishQuiz(){
     var v=byType[k],p=Math.round(v.ok/v.n*100);
     return '<div class="type-row"><div class="tn">'+v.label+'</div><div class="tbar"><i style="width:'+p+'%;background:'+(p===100?"var(--green)":"var(--red)")+'"></i></div><div class="tv">'+v.ok+'/'+v.n+'</div></div>';
   }).join("");
-  var wrong=quiz.results.filter(function(r){return !r.ok});
+  var wrong=rep.results.filter(function(r){return !r.ok});
   $("#r-review-card").style.display=wrong.length?"":"none";
   $("#r-review").innerHTML=wrong.map(function(r){
     var ans=r.q.kind==="order"
@@ -2505,7 +2579,33 @@ function finishQuiz(){
     return '<div class="review-item"><div class="rq">'+typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+' — '+r.q.title+'</div>'+
       '<div class="ra">'+answerLabel+': <b>'+ans+'</b><br>'+(S.lang==="en"?r.q.en:r.q.explain)+'</div></div>';
   }).join("");
-  show("result");renderStats();checkQuests();renderReport();
+  show("result");
+}
+/* 학습 여정에서 끝난 차시를 누르면 그 차시에 해당하는 리포트를 연다.
+   보석·축하 연출은 다시 주지 않는다. */
+function openLessonReport(n){
+  var rep=S.lessonReports[n];if(!rep)return;
+  renderLessonResult(rep,true);
+}
+function finishQuiz(){
+  var quiz=S.quiz,acc=Math.round(quiz.correct/QUESTIONS.length*100);
+  S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
+  S.ability=quiz.ability;
+  var weakAreas=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});
+  S.weakArea=weakAreas.length?weakAreas[0]:null;
+  var finishedLesson=quiz.lesson;
+  var stars=starCount(acc);
+  S.lessonStars[finishedLesson]=stars;
+  /* 차시별 리포트를 남겨 둔다: 여정에서 끝난 차시를 누르면 다시 열린다 */
+  var rep={lesson:finishedLesson,correct:quiz.correct,acc:acc,xp:quiz.xp,best:quiz.best,
+    stars:stars,results:quiz.results.slice(),level:S.level,ability:quiz.ability};
+  S.lessonReports[finishedLesson]=rep;
+  S.lastResult=rep;
+  if(S.lesson===finishedLesson&&S.lesson<=93)S.lesson++;
+  renderPath();
+  S.gems+=5;popStat("#stat-gem");
+  renderLessonResult(rep,false);
+  renderStats();checkQuests();renderReport();
   if(acc>=70){SFX.fanfare();confetti(90);}else SFX.combo();
   renderLevel(); /* also refreshes the translated hero line for the next lesson */
 }

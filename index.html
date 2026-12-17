@@ -1815,6 +1815,7 @@ function buzz(pattern){try{if(navigator.vibrate)navigator.vibrate(pattern);}catc
 
 /* ---------- navigation ---------- */
 function show(view){
+  var fromResult=view==="home"&&$("#view-result").classList.contains("on");
   $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+view)});
   $$("#bottomnav button").forEach(function(b){
     b.classList.toggle("sel",b.dataset.view===view);
@@ -1822,6 +1823,14 @@ function show(view){
   document.body.classList.toggle("quizzing",view==="quiz");
   $("#checkbar").classList.toggle("on",view==="quiz");
   window.scrollTo({top:0});
+  /* 성적표에서 홈으로 돌아올 때만 현재 차시를 학습 여정 가운데에 둔다.
+     성적표가 떠 있는 동안 홈은 숨겨져 있어 그때 위치를 계산하면
+     너비가 0으로 잡혀 현재 차시가 가장자리로 밀리므로, 홈이 실제로
+     화면에 뜬 뒤에 가운데로 맞춘다. */
+  if(fromResult){
+    centerCurrentStage(false);
+    requestAnimationFrame(function(){centerCurrentStage(false);});
+  }
 }
 $("#bottomnav").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;SFX.click();
@@ -1986,6 +1995,29 @@ function renderPath(){
     '</div>';
   wireJourneyScroll(items,nowIdx);
 }
+/* 현재 학습해야 하는 차시를 학습 여정 가운데에 둔다.
+   홈이 숨겨져 있으면 너비가 0이라 계산할 수 없으므로 아무것도 하지 않는다. */
+function centerCurrentStage(smooth){
+  var sc=$("#journey-scroll");if(!sc||!sc.clientWidth)return false;
+  var stages=sc.querySelectorAll(".stage"),track=sc.querySelector(".journey-track"),
+      line=sc.querySelector(".track-line");
+  if(line&&stages.length&&track){
+    line.style.left=(stages[0].offsetLeft+SLOT/2)+"px";
+    line.style.right=(track.scrollWidth-(stages[stages.length-1].offsetLeft+SLOT/2))+"px";
+  }
+  var nowEl=$("#stage-now")||stages[stages.length-1];
+  if(!nowEl)return false;
+  var target=nowEl.offsetLeft-(sc.clientWidth-nowEl.offsetWidth)/2;
+  target=Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,target));
+  try{sc.scrollTo({left:target,behavior:smooth?"smooth":"auto"});}
+  catch(e){sc.scrollLeft=target;}
+  if(!smooth){
+    sc.scrollLeft=target;
+    try{sc.dispatchEvent(new Event("scroll"));}catch(e){}
+  }
+  lastCenteredLesson=S.lesson;
+  return true;
+}
 function wireJourneyScroll(items,nowIdx){
   var sc=$("#journey-scroll");if(!sc)return;
   var thumb=$("#jbar-thumb"),view=$("#jbar-view");
@@ -2027,22 +2059,14 @@ function wireJourneyScroll(items,nowIdx){
   sc.addEventListener("pointerup",endDrag);
   sc.addEventListener("pointercancel",endDrag);
   sc.addEventListener("pointerleave",endDrag);
-  /* centre the current lesson, with the next ones peeking beside it */
+  /* centre the current lesson, with the next ones peeking beside it.
+     While home is hidden (quiz / result screen) the width reads 0 and
+     centring would push the current lesson to the edge, so skip it;
+     returning home from the result screen centres it then. */
   requestAnimationFrame(function(){
-    var stages=sc.querySelectorAll(".stage"),line=sc.querySelector(".track-line");
-    if(line&&stages.length){
-      var track=sc.querySelector(".journey-track");
-      line.style.left=(stages[0].offsetLeft+SLOT/2)+"px";
-      line.style.right=(track.scrollWidth-(stages[stages.length-1].offsetLeft+SLOT/2))+"px";
-    }
-    var nowEl=$("#stage-now");
-    if(nowEl){
-      var target=nowEl.offsetLeft-sc.clientWidth/2+nowEl.offsetWidth/2;
-      var smooth=lastCenteredLesson!==null&&lastCenteredLesson!==S.lesson&&!reducedMotion();
-      try{sc.scrollTo({left:target,behavior:smooth?"smooth":"auto"});}
-      catch(e){sc.scrollLeft=target;}
-    }
-    lastCenteredLesson=S.lesson;
+    if(!sc.clientWidth)return;
+    var smooth=lastCenteredLesson!==null&&lastCenteredLesson!==S.lesson&&!reducedMotion();
+    centerCurrentStage(smooth);
     syncBar();
   });
 }

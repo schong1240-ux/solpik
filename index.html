@@ -968,7 +968,7 @@ html,body{overflow-x:clip;max-width:100%}
     <div class="sheet-body">
 
       <section class="sheet-page" data-page="level" data-title="목표 급수 설정">
-        <p class="sub">목표를 고르면 기본 구간과 도전 구간이 자동으로 맞춰져요. 쏠픽은 2~4급 취득에 최적화되어 있어요.</p>
+        <p class="sub">목표를 고르면 기본 구간과 도전 구간이 자동으로 맞춰져요. 쏠픽은 3~4급 취득에 최적화되어 있어요.</p>
         <div class="chiprow" id="level-chips" role="group" aria-label="목표 급수 선택"></div>
         <div style="margin-top:10px">
           <div class="kv"><span>기본 구간 (듣기·읽기)</span><b id="kv-base">1~20번</b></div>
@@ -1676,7 +1676,7 @@ $("#bottomnav").addEventListener("click",function(e){
 
 /* ---------- level select ---------- */
 function levelChips(el,cb){
-  el.innerHTML=[2,3,4,5,6].map(function(l){
+  el.innerHTML=[3,4,5,6].map(function(l){
     return '<button class="chip'+(l===S.level?" sel":"")+'" data-level="'+l+'">'+l+'급</button>';
   }).join("");
   el.querySelectorAll(".chip").forEach(function(c){

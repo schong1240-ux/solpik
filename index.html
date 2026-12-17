@@ -2295,20 +2295,68 @@ function updateCombo(){
     $("#combo-text").textContent=t(n>=7?"comboLine7":n>=5?"comboLine5":n>=3?"comboLine3":"comboLine2",{n:n});
   }else c.classList.remove("on");
 }
+/* TTS 순서: 1) 휴대폰(기기) 한국어 음성  2) 없거나 재생이 안 되면 크롬(온라인) 한국어 음성 */
+var speakSeq=0;
+if("speechSynthesis" in window){
+  try{
+    speechSynthesis.getVoices();
+    if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",function(){speechSynthesis.getVoices();});
+  }catch(e){}
+}
 function speak(q,btn){
   if(!("speechSynthesis" in window)){toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
+  var my=++speakSeq;
   speechSynthesis.cancel();
-  btn.classList.add("playing");
-  var voices=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf("ko")===0});
-  q.listen.forEach(function(line,idx){
-    var u=new SpeechSynthesisUtterance(line[1]);
-    u.lang="ko-KR";u.rate=0.88;u.pitch=line[2];
-    if(voices.length)u.voice=voices[idx%voices.length];
-    if(idx===q.listen.length-1)u.onend=function(){btn.classList.remove("playing")};
-    u.onerror=function(){btn.classList.remove("playing")};
-    speechSynthesis.speak(u);
-  });
-  setTimeout(function(){btn.classList.remove("playing")},12000);
+  if(btn)btn.classList.add("playing");
+  function done(){if(my===speakSeq&&btn)btn.classList.remove("playing");}
+  function attempt(useOnline){
+    if(my!==speakSeq)return;
+    var all=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("ko")===0});
+    var device=all.filter(function(v){return v.localService;});
+    var online=all.filter(function(v){return !v.localService;});
+    online.sort(function(a,b){return (/google/i.test(b.name)?1:0)-(/google/i.test(a.name)?1:0);});
+    var pool=useOnline?online:(device.length?device:online);
+    var onDevice=!useOnline&&device.length>0;
+    if(useOnline&&!online.length){done();toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
+    var started=false,failed=false;
+    function fallback(){
+      if(my!==speakSeq||failed)return;
+      failed=true;
+      if(onDevice&&online.length){
+        speechSynthesis.cancel();
+        setTimeout(function(){attempt(true);},80);
+      }else{
+        done();toast("음성을 재생하지 못했어요. 다시 눌러 주세요.");
+      }
+    }
+    q.listen.forEach(function(line,idx){
+      var u=new SpeechSynthesisUtterance(line[1]);
+      u.lang="ko-KR";u.rate=0.88;u.pitch=line[2];
+      if(pool.length)u.voice=pool[idx%pool.length];
+      u.onstart=function(){started=true;};
+      if(idx===q.listen.length-1)u.onend=function(){done();};
+      u.onerror=function(ev){
+        if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;
+        fallback();
+      };
+      speechSynthesis.speak(u);
+    });
+    /* 기기 음성이 끝내 시작되지 않으면 크롬 음성으로 넘어간다 */
+    setTimeout(function(){
+      if(my!==speakSeq||started||failed)return;
+      if(!speechSynthesis.speaking)fallback();
+    },2500);
+    setTimeout(done,12000);
+  }
+  if(speechSynthesis.getVoices().length){
+    attempt(false);
+  }else{
+    /* 음성 목록이 아직 안 왔으면 잠깐 기다렸다가 기기 음성부터 고른다 */
+    var waited=false;
+    function go(){if(waited)return;waited=true;attempt(false);}
+    if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",go,{once:true});
+    setTimeout(go,700);
+  }
 }
 $("#btn-check").addEventListener("click",function(){
   var quiz=S.quiz;if(!quiz||quiz.advancing)return;

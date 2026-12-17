@@ -99,7 +99,7 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .today .meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
 .goal{margin-left:auto;text-align:right;flex:none}
 .goal b{font-family:"Jua";font-size:19px;color:var(--green-d);display:block;line-height:1.1}
-.goal span{font-size:11.5px;font-weight:900;color:var(--muted)}
+.goal span{display:block;font-size:11.5px;font-weight:900;color:var(--muted);line-height:1.2;margin-bottom:2px}
 .gbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-bottom:12px;position:relative}
 .gbar i{display:block;height:100%;width:0;border-radius:7px;background:var(--yellow);transition:width .7s ease;position:relative}
 .gbar i::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.55)}
@@ -801,7 +801,7 @@ html,body{overflow-x:clip;max-width:100%}
       <div class="today-panel">
         <div class="row">
           <h2 id="today-title"><span class="lesson-no">1차시</span> 오늘의 문항</h2>
-          <div class="goal"><b id="goal-text">0 / 10문항</b><span id="goal-sub" data-i18n="todayGoal">오늘의 목표</span></div>
+          <div class="goal"><span id="goal-sub" data-i18n="todayGoal">오늘의 목표</span><b id="goal-text">0 / 10 문항</b></div>
         </div>
         <div class="meta">
           <span class="pill r" id="pill-listen">듣기 2</span><span class="pill b" id="pill-read">읽기 6</span><span class="pill g" id="pill-write">쓰기 2</span>
@@ -1428,7 +1428,11 @@ function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("on");
 function popStat(id){var el=$(id);el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}
 function renderStats(){
   $("#heart-n").textContent=S.hearts; $("#gem-n").textContent=S.gems; $("#streak-n").textContent=S.streak;
-  var done=Math.min(S.answeredToday,10);
+  /* 오늘의 목표 숫자는 지금 차시에서 실제로 푼 문제 수다:
+     중간에 나오면 2문제를 풀었을 때 2 / 10 문항으로 보이고,
+     차시를 마쳐 다음 차시가 되면 다시 0 / 10 문항부터 센다 */
+  var done=(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93))
+    ?Math.min(S.quiz.results.filter(Boolean).length,10):0;
   $("#goal-text").textContent=done+" / 10 "+t("questions");
   $("#goal-fill").style.width=(done*10)+"%";
   $("#goal-sub").textContent=done>=10?t("goalDone"):t("todayGoal");

@@ -385,7 +385,7 @@ body.quizzing .bottomnav{display:none}
 @keyframes optpop{0%{transform:scale(1)}40%{transform:scale(1.035)}70%{transform:scale(.99)}100%{transform:scale(1)}}
 @keyframes markin{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes flameflicker{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.18) rotate(5deg)}}
-@keyframes combopop{0%{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}45%{transform:translate(-50%,-50%) scale(1.18) rotate(3deg);opacity:1}65%{transform:translate(-50%,-54%) scale(.97) rotate(0)}82%{transform:translate(-50%,-62%) scale(1.02);opacity:1}100%{transform:translate(-50%,-95%) scale(1);opacity:0}}
+@keyframes combopop{0%{transform:translate(-50%,-50%) scale(1.3) rotate(-4deg);opacity:1}30%{transform:translate(-50%,-54%) scale(1.22) rotate(2deg);opacity:1}55%{transform:translate(-50%,-62%) scale(1.16) rotate(0);opacity:1}80%{transform:translate(-50%,-78%) scale(1.1);opacity:1}100%{transform:translate(-50%,-105%) scale(1.04);opacity:0}}
 @keyframes burstfly{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(260deg);opacity:0}}
 @keyframes heartbreak{0%{transform:translate(-50%,0) scale(1.5);opacity:1}35%{transform:translate(-50%,-8px) scale(1.7) rotate(-8deg);opacity:1}100%{transform:translate(-50%,64px) scale(.8) rotate(18deg);opacity:0}}
 @keyframes appshake{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px)}}
@@ -1603,10 +1603,11 @@ function xpBolt(gained,combo){
   if(reducedMotion()||!el.animate){setTimeout(land,650);return;}
   var dx=0,dy=-120;
   var anim=el.animate([
-    {transform:"translate(-50%,-50%) scale(.3) rotate(-14deg)",opacity:0,offset:0},
-    {transform:"translate(-50%,-58%) scale(1.28) rotate(3deg)",opacity:1,offset:.16},
-    {transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1,offset:.34},
-    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.32) rotate(10deg)",opacity:0,offset:1}
+    {transform:"translate(-50%,-50%) scale(1.55) rotate(-5deg)",opacity:1,offset:0},
+    {transform:"translate(-50%,-60%) scale(1.45) rotate(2deg)",opacity:1,offset:.18},
+    {transform:"translate(-50%,-78%) scale(1.38) rotate(0deg)",opacity:1,offset:.42},
+    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% - 88px)) scale(1.28) rotate(3deg)",opacity:1,offset:.76},
+    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.18) rotate(5deg)",opacity:0,offset:1}
   ],{duration:1750,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
   anim.onfinish=land;
   setTimeout(function(){if(el.parentNode)land();},1950);

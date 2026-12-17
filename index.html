@@ -545,15 +545,11 @@ button.lang{cursor:pointer;min-height:40px}
 .today-panel .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .today-lesson{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all}
 #today-title .lesson-no{color:var(--green-d)}
-.btn-start{position:relative;overflow:hidden}
-.btn-start::after{content:"";position:absolute;top:0;bottom:0;width:44px;left:-70px;transform:skewX(-20deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:btnshine 2.8s ease-in-out infinite}
-@keyframes btnshine{0%,55%{left:-70px}85%,100%{left:calc(100% + 30px)}}
 @keyframes chestwiggle{0%,72%,100%{transform:rotate(0) translateY(0)}78%{transform:rotate(-6deg) translateY(-4px)}84%{transform:rotate(5deg)}90%{transform:rotate(-3deg) translateY(-2px)}}
 /* quiz motion: question fly-in / fly-out, XP lightning */
 @keyframes qslide{0%{opacity:0;transform:translateX(52px) rotate(.7deg)}60%{opacity:1;transform:translateX(-6px) rotate(0)}100%{opacity:1;transform:translateX(0)}}
 #view-quiz.q-enter .q-type{animation:qslide .42s cubic-bezier(.34,1.4,.64,1) both}
-#view-quiz.q-enter .q-title{animation:qslide .46s cubic-bezier(.34,1.4,.64,1) .05s both}
+#view-quiz.q-enter .q-title-row{animation:qslide .46s cubic-bezier(.34,1.4,.64,1) .05s both}
 #view-quiz.q-enter #q-body{animation:qslide .5s cubic-bezier(.34,1.4,.64,1) .1s both}
 #view-quiz.q-enter .options .opt,#view-quiz.q-enter .tiles .tile{animation:optin .45s cubic-bezier(.34,1.56,.64,1) both}
 #view-quiz.q-enter .options .opt:nth-child(2){animation-delay:.16s}
@@ -561,7 +557,7 @@ button.lang{cursor:pointer;min-height:40px}
 #view-quiz.q-enter .options .opt:nth-child(4){animation-delay:.3s}
 @keyframes optin{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes qexit{to{opacity:0;transform:translateX(-46px) rotate(-.6deg)}}
-#view-quiz.q-exit .q-type,#view-quiz.q-exit .q-title,#view-quiz.q-exit #q-body,#view-quiz.q-exit .combo{animation:qexit .19s ease-in both}
+#view-quiz.q-exit .q-type,#view-quiz.q-exit .q-title-row,#view-quiz.q-exit #q-body,#view-quiz.q-exit .combo{animation:qexit .19s ease-in both}
 .xp-bolt{position:fixed;left:50%;top:36%;z-index:98;pointer-events:none;display:flex;align-items:center;gap:7px;
   font-family:"Jua";font-size:27px;color:#fff;background:linear-gradient(135deg,#ffc800,#ff7a00);
   border-radius:999px;padding:10px 22px 10px 14px;box-shadow:0 6px 0 #c45e00,0 16px 34px rgba(255,150,0,.5);
@@ -586,7 +582,6 @@ body{background:#ece5fb}
 .playbtn:active{transform:scale(.98);box-shadow:none}
 .node:active{transform:scale(.94)}
 .stage:active .snode{transform:scale(.92)}
-.btn-start::after{content:none}
 .btn.ready{animation:none}
 .gbar i::after,.qbar i::after{content:none}
 .qbar i{background:var(--yellow)}
@@ -726,24 +721,15 @@ html,body{overflow-x:clip;max-width:100%}
   width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .checkbar #btn-check{align-self:stretch}
 .sheet{box-sizing:border-box;width:min(480px,100%)}
-/* 학습 시작하기 버튼: 위로 올라가지도 기울어지지도 않고, 네모난 버튼
-   모양 그대로 테두리가 사방(상하좌우 똑같이)으로 퍼져나간다.
-   테두리는 그라데이션으로 옅어지고, 퍼질수록 전체도 옅어진다.
-   두 겹이 번갈아 퍼진다 (학습 계속하기일 때도 동일) */
-.btn-start{overflow:visible}
-.btn-start::before,.btn-start::after{content:"";position:absolute;inset:0;
-  width:auto;height:auto;box-sizing:border-box;padding:2.5px;
-  border-radius:14px;pointer-events:none;transform:none;opacity:0;
-  background:linear-gradient(135deg,rgba(126,63,242,.8),rgba(168,85,247,.38) 55%,rgba(99,102,241,.1));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  animation:startripple 2.6s ease-out infinite}
-.btn-start::after{animation-delay:1.3s}
-@keyframes startripple{
-  0%{inset:0;border-radius:14px;opacity:.9}
-  70%{opacity:.35}
-  100%{inset:-7px;border-radius:21px;opacity:0}}
+/* 학습 시작하기 버튼: 이전 액션(기울어진 반짝임·겹겹 테두리)은 모두 지우고,
+   아래 학습 여정 1번 동그라미와 같은 퍼짐 하나만 남긴다. 버튼은 네모
+   그대로이고, 테두리 한 겹이 사방으로 퍼지며 옅어진다
+   (학습 계속하기일 때도 동일) */
+.btn-start{position:relative;overflow:visible;animation:startpulse 1.8s ease-out infinite}
+.btn-start::before,.btn-start::after{content:none;animation:none}
+@keyframes startpulse{ /* 1번 동그라미의 ringpulse와 같은 방식, 네모에 적용 */
+  0%{box-shadow:0 0 0 0 rgba(126,63,242,.45)}
+  100%{box-shadow:0 0 0 14px rgba(126,63,242,0)}}
 /* 홈 비율 조정: 위쪽 오늘의 학습을 조금 넓히고, 아래 학습 여정은
    조금 줄인다. 합친 높이는 그대로라 한 화면에 들어간다 */
 #view-home .hero{padding:14px}
@@ -767,17 +753,18 @@ html,body{overflow-x:clip;max-width:100%}
 #view-home .stage .schar{width:34px;height:36px;top:-34px}
 #view-home .stage .slabel{margin-top:5px;min-height:24px}
 #view-home .jbar-labels{margin-top:2px}
-/* 문제 타이머: 시계 아이콘 크기(40px)의 작은 원. 1분에서 줄어들고
-   남은 초가 가운데 보이며, 10초 이하가 되면 빨간색으로 바뀐다 */
-.q-timer{grid-column:1;justify-self:start;position:relative;width:40px;height:40px;
-  flex:none;color:var(--green-d)}
-.q-timer svg{width:40px;height:40px;transform:rotate(-90deg)}
+/* 문제 타이머: 발문 바로 앞에 붙는 작은 원(34px). 1분에서 시계 방향으로
+   돌며 줄어들고 남은 초가 가운데 보이며, 10초 이하가 되면 빨간색으로 바뀐다 */
+.q-title-row{display:flex;align-items:center;gap:9px;margin-top:8px}
+.q-title-row .q-title{margin:0;flex:1;min-width:0}
+.q-timer{position:relative;width:34px;height:34px;flex:none;color:var(--green-d)}
+.q-timer svg{width:34px;height:34px;transform:rotate(-90deg)}
 .q-timer circle{fill:#f4efff;stroke-width:4.5}
 .q-timer .q-timer-track{stroke:var(--line)}
 .q-timer .q-timer-ring{stroke:var(--green);stroke-linecap:round;
   stroke-dasharray:106.81;stroke-dashoffset:0;transition:stroke .3s}
 .q-timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:"Jua","Noto Sans KR",sans-serif;font-size:15px;line-height:1}
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:13px;line-height:1}
 .q-timer.low{color:var(--red-d);animation:timerpulse .5s ease-in-out infinite alternate}
 .q-timer.low .q-timer-ring{stroke:var(--red)}
 .q-timer.low circle{fill:var(--red-bg)}
@@ -838,16 +825,18 @@ html,body{overflow-x:clip;max-width:100%}
   <!-- ================= QUIZ ================= -->
   <main class="view" id="view-quiz">
     <div class="q-meta">
-      <div class="q-timer" id="q-timer" role="timer" aria-label="남은 시간 60초">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="q-timer-track" cx="20" cy="20" r="17"/><circle class="q-timer-ring" id="q-timer-ring" cx="20" cy="20" r="17"/></svg>
-        <span class="q-timer-num" id="q-timer-num">60</span>
-      </div>
       <div class="q-meta-title" id="q-meta"></div>
       <button class="iconbtn" id="btn-quit" aria-label="학습 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <div class="q-nav" id="quiz-nav" role="img" aria-label="1 / 10"></div>
     <div class="q-type" id="q-type"></div>
-    <h2 class="q-title" id="q-title"></h2>
+    <div class="q-title-row">
+      <div class="q-timer" id="q-timer" role="timer" aria-label="남은 시간 60초">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="q-timer-track" cx="20" cy="20" r="17"/><circle class="q-timer-ring" id="q-timer-ring" cx="20" cy="20" r="17"/></svg>
+        <span class="q-timer-num" id="q-timer-num">60</span>
+      </div>
+      <h2 class="q-title" id="q-title"></h2>
+    </div>
     <div id="q-body"></div>
     <div class="combo" id="combo"><svg viewBox="0 0 24 24" fill="#ff9600"><path d="M12 2c1 3-1.5 4.5-2.6 6C8.2 9.6 8 11 9.2 12.4c.9 1 2.6 1 3.4-.2.6-.9.4-2.2-.3-3.2C14.6 10.4 17 13 17 16a5.2 5.2 0 0 1-10.4 0C6.6 10.5 11 7 12 2z"/></svg><span id="combo-text"></span></div>
     <div style="height:120px"></div>
@@ -2204,6 +2193,7 @@ function saveCurrentState(){
   var prev=quiz.states[quiz.i]||{};
   quiz.states[quiz.i]={selected:quiz.selected,orderPicked:quiz.orderPicked.slice(),
     checked:quiz.checked,fbTitle:prev.fbTitle||null,fbLang:prev.fbLang||null,
+    timedOut:!!prev.timedOut,
     timeLeft:typeof prev.timeLeft==="number"?prev.timeLeft:null};
 }
 /* ---------- 문제 타이머: 문제마다 1분, 원이 줄어들고 10초부터 빨강 ---------- */
@@ -2212,11 +2202,16 @@ var qTimerId=null,qTimerEnd=0,qTimerPos=-1,qTimerSec=-1;
 var TIMER_LABEL={ko:"남은 시간 {n}초",en:"{n} seconds left",zh:"剩余{n}秒",
   ja:"残り{n}秒",vi:"Còn {n} giây",th:"เหลือ {n} วินาที",
   mn:"{n} секунд үлдлээ",fr:"Plus que {n} secondes"};
+var TIMEOUT_LABEL={ko:"시간 초과! 틀렸어요",en:"Time's up! That's wrong",
+  zh:"时间到！答错了",ja:"時間切れ！不正解です",vi:"Hết giờ! Sai rồi",
+  th:"หมดเวลา! ตอบผิด",mn:"Цаг дууслаа! Буруу байна",fr:"Temps écoulé ! C'est faux"};
 function paintQTimer(ms){
   ms=Math.max(0,Math.min(Q_TIME_MS,ms));
   var sec=Math.ceil(ms/1000),el=$("#q-timer");
   $("#q-timer-num").textContent=sec;
-  $("#q-timer-ring").style.strokeDashoffset=(Q_RING_C*(1-ms/Q_TIME_MS)).toFixed(2);
+  /* 음수 오프셋: 빈 구간이 맨 위에서 시계 방향으로 벌어지며 원이 줄어든다
+     (시계 바늘이 도는 방향과 같게) */
+  $("#q-timer-ring").style.strokeDashoffset=(-Q_RING_C*(1-ms/Q_TIME_MS)).toFixed(2);
   el.classList.toggle("low",ms<=10000);
   el.classList.toggle("done",ms<=0);
   if(sec!==qTimerSec){
@@ -2239,7 +2234,15 @@ function startQTimer(){
   var left=typeof st.timeLeft==="number"?st.timeLeft:Q_TIME_MS;
   $("#q-timer").classList.toggle("stopped",!!quiz.checked);
   paintQTimer(left);
-  if(quiz.checked||left<=0)return; /* 채점한 문제는 멈춘 채로 보여준다 */
+  if(quiz.checked)return; /* 채점한 문제는 멈춘 채로 보여준다 */
+  if(left<=0){ /* 이미 시간이 다 지난 문제로 돌아오면 바로 틀린 것으로 처리 */
+    var pos=quiz.i;
+    setTimeout(function(){
+      if(S.quiz===quiz&&quiz.i===pos&&!quiz.checked&&
+         $("#view-quiz").classList.contains("on"))gradeAnswer(true);
+    },0);
+    return;
+  }
   qTimerPos=quiz.i;
   qTimerEnd=Date.now()+left;
   qTimerId=setInterval(function(){
@@ -2251,7 +2254,7 @@ function startQTimer(){
       var st2=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
       st2.timeLeft=0;
       stopQTimer(false);paintQTimer(0);
-      buzz(90);
+      gradeAnswer(true); /* 시간 초과 = 틀림: 틀렸을 때 액션·피드백이 나온다 */
     }
   },100);
 }
@@ -2308,7 +2311,10 @@ function showFeedback(q,ok){
   var bar=$("#checkbar");bar.className="checkbar on "+(ok?"good":"bad");
   $("#fb-face").src=imgSrc(q.char);
   var st=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
-  if(!st.fbTitle||st.fbLang!==S.lang){
+  if(st.timedOut){
+    st.fbTitle=TIMEOUT_LABEL[S.lang]||TIMEOUT_LABEL.ko;
+    st.fbLang=S.lang;
+  }else if(!st.fbTitle||st.fbLang!==S.lang){
     st.fbTitle=S.lang==="ko"
       ?(ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)])
       :(ok?t("praise"):t("encourage"));
@@ -2514,13 +2520,20 @@ function speak(q,btn){
     setTimeout(go,700);
   }
 }
-$("#btn-check").addEventListener("click",function(){
-  var quiz=S.quiz;if(!quiz||quiz.advancing)return;
-  if(quiz.checked){nextQuestion();return;}
+/* 채점: 확인 버튼과 시간 초과가 같은 길을 쓴다. 시간이 다 지나면
+   답을 골라 뒀어도 틀린 것으로 처리해 틀렸을 때 액션이 그대로 나온다 */
+function gradeAnswer(timedOut){
+  var quiz=S.quiz;if(!quiz||quiz.checked||quiz.advancing)return;
   var q=QUESTIONS[quiz.seq[quiz.i]],ok=false;
   if(q.kind==="order"){
     ok=quiz.orderPicked.join(",")===q.order.join(",");
   }else ok=quiz.selected===q.answer;
+  if(timedOut){
+    ok=false;
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    var st0=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
+    st0.timedOut=true;st0.timeLeft=0;
+  }
   stopQTimer(true); /* 채점하면 해설 읽는 동안 타이머는 멈춘다 */
   $("#q-timer").classList.add("stopped");
   quiz.checked=true;
@@ -2571,6 +2584,11 @@ $("#btn-check").addEventListener("click",function(){
   btn.disabled=false; /* combo banner is click-through; Continue always works */
   /* no page scroll here: the feedback bar is fixed to the bottom, and
      smooth-scrolling the page made the next question jump back to the top */
+}
+$("#btn-check").addEventListener("click",function(){
+  var quiz=S.quiz;if(!quiz||quiz.advancing)return;
+  if(quiz.checked){nextQuestion();return;}
+  gradeAnswer(false);
 });
 var advanceTimer=null;
 function clearQuizOverlays(){

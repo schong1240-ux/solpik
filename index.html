@@ -726,21 +726,24 @@ html,body{overflow-x:clip;max-width:100%}
   width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .checkbar #btn-check{align-self:stretch}
 .sheet{box-sizing:border-box;width:min(480px,100%)}
-/* 학습 시작하기 버튼: 네모난 버튼 모양 그대로, 아래쪽을 기준으로
-   테두리가 살짝 퍼져나가며 옅어지는 물결 모션. 두 겹이 번갈아
-   퍼진다 (학습 계속하기일 때도 동일) */
+/* 학습 시작하기 버튼: 위로 올라가지도 기울어지지도 않고, 네모난 버튼
+   모양 그대로 테두리가 사방(상하좌우 똑같이)으로 퍼져나간다.
+   테두리는 그라데이션으로 옅어지고, 퍼질수록 전체도 옅어진다.
+   두 겹이 번갈아 퍼진다 (학습 계속하기일 때도 동일) */
 .btn-start{overflow:visible}
 .btn-start::before,.btn-start::after{content:"";position:absolute;inset:0;
-  width:auto;height:auto;background:none;box-sizing:border-box;
-  border-radius:14px;pointer-events:none;
-  border:2.5px solid rgba(126,63,242,.55);
-  transform-origin:50% 100%;transform:scale(1,1);opacity:0;
+  width:auto;height:auto;box-sizing:border-box;padding:2.5px;
+  border-radius:14px;pointer-events:none;transform:none;opacity:0;
+  background:linear-gradient(135deg,rgba(126,63,242,.8),rgba(168,85,247,.38) 55%,rgba(99,102,241,.1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
   animation:startripple 2.6s ease-out infinite}
 .btn-start::after{animation-delay:1.3s}
 @keyframes startripple{
-  0%{transform:scale(1,1);opacity:.9}
+  0%{inset:0;border-radius:14px;opacity:.9}
   70%{opacity:.35}
-  100%{transform:scale(1.018,1.3);opacity:0}}
+  100%{inset:-7px;border-radius:21px;opacity:0}}
 /* 홈 비율 조정: 위쪽 오늘의 학습을 조금 넓히고, 아래 학습 여정은
    조금 줄인다. 합친 높이는 그대로라 한 화면에 들어간다 */
 #view-home .hero{padding:14px}
@@ -764,6 +767,23 @@ html,body{overflow-x:clip;max-width:100%}
 #view-home .stage .schar{width:34px;height:36px;top:-34px}
 #view-home .stage .slabel{margin-top:5px;min-height:24px}
 #view-home .jbar-labels{margin-top:2px}
+/* 문제 타이머: 시계 아이콘 크기(40px)의 작은 원. 1분에서 줄어들고
+   남은 초가 가운데 보이며, 10초 이하가 되면 빨간색으로 바뀐다 */
+.q-timer{grid-column:1;justify-self:start;position:relative;width:40px;height:40px;
+  flex:none;color:var(--green-d)}
+.q-timer svg{width:40px;height:40px;transform:rotate(-90deg)}
+.q-timer circle{fill:#f4efff;stroke-width:4.5}
+.q-timer .q-timer-track{stroke:var(--line)}
+.q-timer .q-timer-ring{stroke:var(--green);stroke-linecap:round;
+  stroke-dasharray:106.81;stroke-dashoffset:0;transition:stroke .3s}
+.q-timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:15px;line-height:1}
+.q-timer.low{color:var(--red-d);animation:timerpulse .5s ease-in-out infinite alternate}
+.q-timer.low .q-timer-ring{stroke:var(--red)}
+.q-timer.low circle{fill:var(--red-bg)}
+.q-timer.done{animation:none}
+.q-timer.stopped{opacity:.55;animation:none}
+@keyframes timerpulse{to{transform:scale(1.1)}}
 </style>
 </head>
 <body>
@@ -818,6 +838,10 @@ html,body{overflow-x:clip;max-width:100%}
   <!-- ================= QUIZ ================= -->
   <main class="view" id="view-quiz">
     <div class="q-meta">
+      <div class="q-timer" id="q-timer" role="timer" aria-label="남은 시간 60초">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="q-timer-track" cx="20" cy="20" r="17"/><circle class="q-timer-ring" id="q-timer-ring" cx="20" cy="20" r="17"/></svg>
+        <span class="q-timer-num" id="q-timer-num">60</span>
+      </div>
       <div class="q-meta-title" id="q-meta"></div>
       <button class="iconbtn" id="btn-quit" aria-label="학습 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
@@ -2129,6 +2153,7 @@ function quizInProgress(){
 }
 function startQuiz(){
   closeSheet();
+  stopQTimer(true);
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
   clearQuizOverlays();
@@ -2178,7 +2203,57 @@ function saveCurrentState(){
   var quiz=S.quiz;if(!quiz)return;
   var prev=quiz.states[quiz.i]||{};
   quiz.states[quiz.i]={selected:quiz.selected,orderPicked:quiz.orderPicked.slice(),
-    checked:quiz.checked,fbTitle:prev.fbTitle||null,fbLang:prev.fbLang||null};
+    checked:quiz.checked,fbTitle:prev.fbTitle||null,fbLang:prev.fbLang||null,
+    timeLeft:typeof prev.timeLeft==="number"?prev.timeLeft:null};
+}
+/* ---------- 문제 타이머: 문제마다 1분, 원이 줄어들고 10초부터 빨강 ---------- */
+var Q_TIME_MS=60000,Q_RING_C=106.81; /* r=17 원둘레 */
+var qTimerId=null,qTimerEnd=0,qTimerPos=-1,qTimerSec=-1;
+var TIMER_LABEL={ko:"남은 시간 {n}초",en:"{n} seconds left",zh:"剩余{n}秒",
+  ja:"残り{n}秒",vi:"Còn {n} giây",th:"เหลือ {n} วินาที",
+  mn:"{n} секунд үлдлээ",fr:"Plus que {n} secondes"};
+function paintQTimer(ms){
+  ms=Math.max(0,Math.min(Q_TIME_MS,ms));
+  var sec=Math.ceil(ms/1000),el=$("#q-timer");
+  $("#q-timer-num").textContent=sec;
+  $("#q-timer-ring").style.strokeDashoffset=(Q_RING_C*(1-ms/Q_TIME_MS)).toFixed(2);
+  el.classList.toggle("low",ms<=10000);
+  el.classList.toggle("done",ms<=0);
+  if(sec!==qTimerSec){
+    qTimerSec=sec;
+    el.setAttribute("aria-label",(TIMER_LABEL[S.lang]||TIMER_LABEL.ko).replace("{n}",sec));
+  }
+}
+function stopQTimer(save){
+  if(qTimerId){clearInterval(qTimerId);qTimerId=null;}
+  if(save&&S.quiz&&qTimerPos>=0){
+    var st=S.quiz.states[qTimerPos]||(S.quiz.states[qTimerPos]={});
+    st.timeLeft=Math.max(0,qTimerEnd-Date.now());
+  }
+  qTimerPos=-1;
+}
+function startQTimer(){
+  stopQTimer(false);
+  var quiz=S.quiz;if(!quiz)return;
+  var st=quiz.states[quiz.i]||{};
+  var left=typeof st.timeLeft==="number"?st.timeLeft:Q_TIME_MS;
+  $("#q-timer").classList.toggle("stopped",!!quiz.checked);
+  paintQTimer(left);
+  if(quiz.checked||left<=0)return; /* 채점한 문제는 멈춘 채로 보여준다 */
+  qTimerPos=quiz.i;
+  qTimerEnd=Date.now()+left;
+  qTimerId=setInterval(function(){
+    if(!S.quiz||S.quiz!==quiz||qTimerPos!==quiz.i||
+       !$("#view-quiz").classList.contains("on")){stopQTimer(true);return;}
+    var remain=qTimerEnd-Date.now();
+    paintQTimer(remain);
+    if(remain<=0){
+      var st2=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
+      st2.timeLeft=0;
+      stopQTimer(false);paintQTimer(0);
+      buzz(90);
+    }
+  },100);
 }
 function renderQuizNav(){
   var quiz=S.quiz,nav=$("#quiz-nav");if(!quiz||!nav)return;
@@ -2198,6 +2273,7 @@ function renderQuizNav(){
 function goToQuestion(pos){
   var quiz=S.quiz;
   if(!quiz||quiz.advancing||pos===quiz.i||pos<0||pos>=QUESTIONS.length)return;
+  stopQTimer(true); /* 옮겨 간 문제의 남은 시간은 그대로 보관한다 */
   saveCurrentState();
   clearQuizOverlays();
   if("speechSynthesis" in window)speechSynthesis.cancel();
@@ -2342,6 +2418,8 @@ function renderQuestion(){
       renderQuizNav();
     }
   }
+  /* 새 문제는 60초부터, 풀다 만 문제는 남은 시간부터 이어서 센다 */
+  startQTimer();
 }
 function renderOrderLine(){
   var q=QUESTIONS[S.quiz.seq[S.quiz.i]],line=$("#answer-line");
@@ -2443,6 +2521,8 @@ $("#btn-check").addEventListener("click",function(){
   if(q.kind==="order"){
     ok=quiz.orderPicked.join(",")===q.order.join(",");
   }else ok=quiz.selected===q.answer;
+  stopQTimer(true); /* 채점하면 해설 읽는 동안 타이머는 멈춘다 */
+  $("#q-timer").classList.add("stopped");
   quiz.checked=true;
   S.answeredToday++;
   var gained=0,prevCombo=quiz.combo;
@@ -2526,6 +2606,7 @@ function nextQuestion(){
 }
 $("#btn-quit").addEventListener("click",function(){
   SFX.click();
+  stopQTimer(true); /* 나가 있는 동안은 세지 않고, 돌아오면 이어서 센다 */
   clearTimeout(advanceTimer);advanceTimer=null;
   $("#view-quiz").classList.remove("q-exit");
   if(S.quiz)S.quiz.advancing=false; /* 나가도 오늘 세트는 그대로 고정 */
@@ -2592,6 +2673,7 @@ function openLessonReport(n){
   renderLessonResult(rep,true);
 }
 function finishQuiz(){
+  stopQTimer(false);
   var quiz=S.quiz,acc=Math.round(quiz.correct/QUESTIONS.length*100);
   S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
   S.ability=quiz.ability;

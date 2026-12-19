@@ -910,6 +910,14 @@ html,body{overflow-x:clip;max-width:100%}
 .char-pick img{width:40px;height:42px;object-fit:contain;pointer-events:none}
 .char-pick.sel{border-color:var(--green);background:var(--green-bg)}
 .char-pick:active{transform:scale(.94)}
+/* 출제 이유: 유형 표시와 같은 줄, 같은 높이로 맨 오른쪽에 둔다.
+   유형 이름이 길면 그쪽만 줄여 이유 배지가 밀려나지 않게 한다 */
+.q-type{align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.q-type .q-type-pill{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-reason{flex:none;margin-left:auto;white-space:nowrap;cursor:pointer;
+  font-family:inherit;border:none}
+.q-reason:active{transform:scale(.94)}
+.q-reason:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1552,6 +1560,45 @@ fr:{typeNo:"Type {area} n° {n}",rlRetryIn:"Tu as manqué {type} : il revient da
 Object.keys(I18N_RL).forEach(function(lang){
   Object.keys(I18N_RL[lang]).forEach(function(k){I18N[lang][k]=I18N_RL[lang][k];});
 });
+/* 출제 이유 배지: 유형 줄 맨 오른쪽에 약점 공략/강화학습/신규 출제로
+   표시하고, 누르면 왜 나왔는지 한 줄 설명이 뜬다 */
+var REASON_LABELS={
+ko:{weak:"약점 공략",reinforce:"강화학습",fresh:"신규 출제",
+  whyWeak:"지난번 틀렸거나 숙련도가 낮은 유형이라 다시 나왔어요.",
+  whyReinforce:"맞힌 유형도 잊지 않도록 한 번 더 섞어 냈어요.",
+  whyFresh:"아직 풀어 보지 않은 새 유형이에요."},
+en:{weak:"Weak spot",reinforce:"Reinforce",fresh:"New type",
+  whyWeak:"This type was missed before or mastery is low, so it's back.",
+  whyReinforce:"You got this type right — it returns once more so it sticks.",
+  whyFresh:"A new type you haven't tried yet."},
+zh:{weak:"弱点攻克",reinforce:"强化学习",fresh:"新题",
+  whyWeak:"这个类型之前答错或熟练度较低，所以再次出现。",
+  whyReinforce:"答对的类型也会再混入一次，巩固记忆。",
+  whyFresh:"这是还没做过的新类型。"},
+ja:{weak:"弱点攻略",reinforce:"強化学習",fresh:"新規出題",
+  whyWeak:"前に間違えた、または習熟度が低いタイプなので再び出ました。",
+  whyReinforce:"正解したタイプも忘れないよう、もう一度混ぜました。",
+  whyFresh:"まだ解いていない新しいタイプです。"},
+vi:{weak:"Điểm yếu",reinforce:"Củng cố",fresh:"Câu mới",
+  whyWeak:"Dạng này từng làm sai hoặc độ thành thạo còn thấp nên quay lại.",
+  whyReinforce:"Dạng đã đúng cũng quay lại một lần nữa để nhớ lâu.",
+  whyFresh:"Dạng mới bạn chưa làm lần nào."},
+th:{weak:"เจาะจุดอ่อน",reinforce:"เสริมความจำ",fresh:"ข้อใหม่",
+  whyWeak:"แบบนี้เคยพลาดหรือความชำนาญยังต่ำ จึงกลับมาอีกครั้ง",
+  whyReinforce:"แบบที่ตอบถูกก็กลับมาอีกครั้งเพื่อให้จำแม่น",
+  whyFresh:"แบบใหม่ที่ยังไม่เคยทำ"},
+mn:{weak:"Сул тал",reinforce:"Бэхжүүлэх",fresh:"Шинэ",
+  whyWeak:"Энэ төрлийг өмнө нь алдсан эсвэл эзэмшилт бага тул дахин гарлаа.",
+  whyReinforce:"Зөв хариулсан төрөл ч мартахгүйн тулд дахин холигдлоо.",
+  whyFresh:"Одоогоор бодож үзээгүй шинэ төрөл."},
+fr:{weak:"Point faible",reinforce:"Renforce",fresh:"Nouveau",
+  whyWeak:"Ce type a été manqué ou la maîtrise est faible : il revient.",
+  whyReinforce:"Type réussi, remélangé une fois pour bien l'ancrer.",
+  whyFresh:"Un nouveau type que tu n'as pas encore essayé."}};
+function reasonText(kind,why){
+  var L=REASON_LABELS[S.lang]||REASON_LABELS.ko;
+  return why?L[kind==="weak"?"whyWeak":kind==="reinforce"?"whyReinforce":"whyFresh"]:L[kind];
+}
 /* 설정 버튼·상단 프로필·목표 성취 가능성(신호등) 문구 */
 var GOAL_LABELS={
 ko:{settings:"설정",guest:"게스트",learner:"SolPIK 학습자",chance:"{n}급 목표 성취 가능성",goalEst:"목표 {g}점 · 예상 {e}점",goalNone:"목표 {g}점 · 예상 —점",possible:"가능 {e}점",possibleNone:"가능 —점",rate:"달성 가능성",green:"목표 도달 가능해요",yellow:"조금만 더 올리면 닿아요",red:"목표까지 더 채워야 해요",none:"10문항을 풀면 예상 점수가 나와요"},
@@ -1881,7 +1928,7 @@ function renderTodayLesson(){
   var ment=(TODAY_TYPES[S.lang]||TODAY_TYPES.ko).split("{types}").join(top.join("·"));
   var retryN=0,reinN=0;
   planSeq.forEach(function(idx,slot){
-    if(reasons[slot]==="retry")retryN++;
+    if(reasons[slot]==="retry"||reasons[slot]==="weak")retryN++;
     else if(reasons[slot]==="reinforce"||reasons[slot]==="mix")reinN++;
   });
   var rl=TODAY_RL[S.lang]||TODAY_RL.ko;
@@ -2531,7 +2578,10 @@ function fillRemaining(quiz,target,rng){
     var qIdx=pickWeighted(target,counts,prevIdx,rng);
     counts[qIdx]=(counts[qIdx]||0)+1;
     var rec=S.rl.byKey[qKey(QUESTIONS[qIdx])];
-    setSlot(quiz,slot,qIdx,rec&&rec.seen?"mix":"new");
+    /* 출제 이유를 뽑는 시점에 확정한다: 처음 보는 유형은 신규 출제,
+       틀렸거나 숙련도가 낮은 유형은 약점 공략, 맞혔던 유형은 강화학습 */
+    setSlot(quiz,slot,qIdx,!rec||!rec.seen?"new"
+      :(!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce");
   });
 }
 function initialSeq(ability){
@@ -2623,6 +2673,14 @@ function startQuiz(){
     S.dayPlan={lesson:lesson,seq:seq0,slotReason:plan0._slotReason||{},
                variants:plan0._variants||{}};
   }
+  /* 예전 저장본의 mix 사유는 오늘 풀기 전 기록으로 확정해 둔다 */
+  Object.keys(S.dayPlan.slotReason||{}).forEach(function(slot){
+    if(S.dayPlan.slotReason[slot]!=="mix")return;
+    var qq=QUESTIONS[S.dayPlan.seq[slot]];if(!qq)return;
+    var rec=S.rl.byKey[qKey(qq)];
+    S.dayPlan.slotReason[slot]=(!rec||!rec.seen)?"new"
+      :(!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce";
+  });
   var seq=S.dayPlan.seq.slice(),plan={_slotReason:S.dayPlan.slotReason,
       _variants:S.dayPlan.variants,_due:[]};
   S.quiz={i:0,correct:0,combo:0,best:0,xp:0,results:[],selected:null,orderPicked:[],
@@ -2641,8 +2699,29 @@ function refillHearts(){
 function qMetaHtml(q){
   return '<span class="pill y">'+t("lesson",{n:S.quiz.lesson})+' · '+bandLabel(q.band)+' · '+t("levelRange",{n:S.level})+'</span>';
 }
+/* 이 문제가 나온 이유: 예약된 틀린 유형(retry)과 약한 유형(weak)은
+   약점 공략, 맞혔던 유형의 재출제(reinforce)는 강화학습, 처음 보는
+   유형(new)은 신규 출제. 사유는 출제 시점에 확정되므로 답을 푼 뒤
+   기록이 바뀌어도 배지는 바뀌지 않는다. 예전 저장본의 mix는 시작할 때
+   weak/reinforce로 바꿔 두고, 풀다 만 예전 차시의 mix는 강화학습으로
+   고정한다. 사유가 아예 없을 때만 유형 기록으로 가른다 */
+function slotReasonKind(q){
+  var raw=(S.quiz&&S.quiz.slotReason)?S.quiz.slotReason[S.quiz.i]:null;
+  if(raw==="retry"||raw==="weak")return "weak";
+  if(raw==="reinforce"||raw==="mix")return "reinforce";
+  if(raw==="new")return "fresh";
+  var rec=S.rl.byKey[qKey(q)];
+  if(!rec||!rec.seen)return "fresh";
+  return (!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce";
+}
 function qTypeHtml(q){
-  return '<span class="pill p">'+typeNoLabel(q)+' · '+typeLabel(q.type)+'</span>';
+  var kind=slotReasonKind(q);
+  var cls=kind==="weak"?"r":kind==="reinforce"?"b":"y";
+  return '<span class="pill p q-type-pill">'+typeNoLabel(q)+' · '+typeLabel(q.type)+'</span>'+
+    '<button type="button" class="pill q-reason '+cls+'" data-reason="'+kind+
+    '" title="'+reasonText(kind,true)+'" aria-label="'+
+    reasonText(kind,false)+'. '+reasonText(kind,true)+'">'+
+    reasonText(kind,false)+'</button>';
 }
 function nextUnanswered(quiz,from){
   for(var k=from+1;k<QUESTIONS.length;k++)if(!quiz.results[k])return k;
@@ -2750,6 +2829,11 @@ function goToQuestion(pos){
 $("#quiz-nav").addEventListener("click",function(e){
   var b=e.target.closest("[data-pos]");if(!b)return;
   goToQuestion(+b.dataset.pos);
+});
+/* 출제 이유 배지를 누르면 왜 이 문제가 나왔는지 설명이 뜬다 */
+$("#q-type").addEventListener("click",function(e){
+  var b=e.target.closest("[data-reason]");if(!b)return;
+  SFX.select();toast(reasonText(b.dataset.reason,true));
 });
 function markChecked(q,ok){
   var quiz=S.quiz;

@@ -937,7 +937,7 @@ html,body{overflow-x:clip;max-width:100%}
   <main class="view on" id="view-home">
     <section class="hero">
       <div class="hero-top">
-        <img class="hero-face" data-img="piki-yellow" alt="피키">
+        <img class="hero-face" id="hero-char" data-img="piki-yellow" alt="피키">
         <div class="hero-text">
           <b id="unit-title">TOPIK 3급 목표</b>
           <span id="piki-say">오늘 10문항, 시작하자!</span>
@@ -2067,6 +2067,13 @@ function renderProfile(){
     settingsBtn.title=goalLabel("settings");
   }
   $("#profile-char").src=imgSrc(S.profileChar);
+  /* 첫 페이지 병아리(히어로·현재 차시 위)도 학습자가 고른 캐릭터로 */
+  var heroChar=$("#hero-char");
+  if(heroChar){
+    heroChar.src=imgSrc(S.profileChar);
+    heroChar.alt={"piki-yellow":"피키","piki-red":"빨강이","piki-orange":"주황이","piki-green":"초록이","piki-blue":"파랑이"}[S.profileChar]||"";
+  }
+  $$(".stage .schar").forEach(function(im){im.src=imgSrc(S.profileChar);});
   var input=$("#profile-name-input");
   if(input&&document.activeElement!==input)input.value=S.profileName||"";
   $$("#char-row .char-pick").forEach(function(b){
@@ -2228,7 +2235,7 @@ function stageHtml(it,i,nowIdx){
   var badge=it.state==="lock"?'<span class="sbadge">'+ICONS.lock+'</span>'
     :it.mile&&it.state!=="done"?'<span class="sbadge">'+ICONS.star+'</span>':"";
   var now=it.state==="now"
-    ?'<img class="schar" src="'+imgSrc("piki-yellow")+'" alt="">'
+    ?'<img class="schar" src="'+imgSrc(S.profileChar)+'" alt="">'
     :"";
   /* a finished lesson shows its three stars alone — no "완료" text */
   var doneStars=it.state==="done"&&it.n?starsHtml(S.lessonStars[it.n]||0,"stage-stars"):"";

@@ -198,9 +198,14 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .passage .hl{background:#fff3c4;border-radius:6px;padding:1px 5px;font-weight:900}
 /* 문항 그림·도표는 기출 문제처럼 전부 흑백으로 보여 준다 */
 .q-img{display:block;width:min(100%,340px);height:auto;margin:14px auto 0;border:2px solid var(--line);border-radius:16px;background:#fff;filter:grayscale(1) contrast(1.05)}
-/* 듣기: 문제 푸는 데 필요한 재생 버튼만 남긴다 */
-.listen-box{background:#e2e4ff;border-radius:16px;padding:12px;margin-top:14px;
-  display:flex;align-items:center;justify-content:center}
+/* 듣기: 캐릭터(빨강이)와 안내 멘트, 재생 버튼을 함께 보여 준다 */
+.listen-box{background:#e2e4ff;border-radius:16px;padding:12px 14px;margin-top:14px;
+  display:flex;align-items:center;gap:12px}
+.listen-char{width:64px;height:67px;object-fit:contain;flex:none;animation:bob 2.6s ease-in-out infinite}
+.listen-text{flex:1;min-width:0}
+.listen-say{font-family:"Jua";font-size:18px;line-height:1.25;color:var(--blue-d);word-break:keep-all}
+.listen-hint{margin-top:3px;font-size:13px;font-weight:700;line-height:1.45;color:#5b5fa6;word-break:keep-all}
+@media (prefers-reduced-motion:reduce){.listen-char{animation:none}}
 .playbtn{width:58px;height:58px;flex:none;border-radius:50%;background:var(--blue);color:#fff;
   display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--blue-d)}
 .playbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
@@ -945,6 +950,21 @@ html,body{overflow-x:clip;max-width:100%}
 .char-pick img{width:40px;height:42px;object-fit:contain;pointer-events:none}
 .char-pick.sel{border-color:var(--green);background:var(--green-bg)}
 .char-pick:active{transform:scale(.94)}
+/* 학습 기록 초기화: 되돌릴 수 없는 동작이라 빨간 계열로 구분하고,
+   누르면 바로 지우지 않고 확인 상자를 한 번 더 거친다 */
+.btn.danger{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn.danger:active{box-shadow:0 1px 0 var(--red-d)}
+.btn.danger-ghost{background:#fff;color:var(--red-d);border:2px solid #ffc9c9;
+  box-shadow:0 4px 0 #ffc9c9}
+.btn.danger-ghost:active{box-shadow:0 1px 0 #ffc9c9}
+.reset-confirm{margin-top:12px;border:2px solid #ffc9c9;background:#fff5f5;
+  border-radius:16px;padding:14px}
+.reset-confirm[hidden]{display:none}
+.reset-confirm b{display:block;font-size:15.5px;color:var(--red-d)}
+.reset-confirm span{display:block;margin-top:4px;color:var(--muted);
+  font-size:13.5px;font-weight:500;line-height:1.55}
+.reset-confirm-btns{display:flex;gap:8px;margin-top:12px}
+.reset-confirm-btns .btn{flex:1;min-height:48px;font-size:16px;padding:11px 12px}
 /* 출제 이유: 유형 표시와 같은 줄, 같은 높이로 맨 오른쪽에 둔다.
    유형 이름이 길면 그쪽만 줄여 이유 배지가 밀려나지 않게 한다 */
 .q-type{align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
@@ -1180,6 +1200,17 @@ html,body{overflow-x:clip;max-width:100%}
           <div class="kv"><span>목표 점수</span><b id="kv-goal">120점 이상 / 300점</b></div>
         </div>
         <button class="btn" data-close-sheet style="margin-top:16px">이 목표로 하기</button>
+        <span class="set-label">학습 기록</span>
+        <p class="sub">풀던 기록·완료 차시·리포트·숙련도를 모두 지우고 1차시부터 새로 시작해요. 아이디·캐릭터·목표 급수는 그대로 남아요.</p>
+        <button type="button" class="btn danger-ghost" id="btn-reset-history" style="margin-top:12px">학습 기록 초기화</button>
+        <div class="reset-confirm" id="reset-confirm" hidden>
+          <b>정말 초기화할까요?</b>
+          <span>지금까지 푼 기록은 되돌릴 수 없어요.</span>
+          <div class="reset-confirm-btns">
+            <button type="button" class="btn ghost" id="btn-reset-cancel">취소</button>
+            <button type="button" class="btn danger" id="btn-reset-do">초기화하기</button>
+          </div>
+        </div>
       </section>
 
       <section class="sheet-page" data-page="friends" data-title="씨앗별 친구 소개">
@@ -2059,6 +2090,38 @@ function loadHistory(){
   }
   if(S.lastStudyDate&&S.lastStudyDate<todayKey(-1))S.streak=0;
 }
+/* ---------- 학습 기록 초기화 ----------
+   풀다 만 세트·완료 차시·별·차시별 리포트·숙련도(강화학습 기록)·
+   오늘 퀘스트·보석·XP·연속 학습까지 전부 처음 상태로 되돌리고
+   1차시부터 새로 시작한다. 아이디·캐릭터·목표 급수·언어는 유지한다.
+   설정의 초기화 버튼이 이 길을 쓰고, 주소의 ?reset=1 은
+   같은 확인 상자를 바로 띄워 준다. */
+function resetLearningHistory(announce){
+  S.gems=20;S.streak=1;S.xp=0;S.answeredToday=0;S.lesson=1;
+  S.quiz=null;S.lastResult=null;S.questsDone={};S.listenCorrect=0;
+  S.bestCombo=0;S.ability=null;S.weakArea=null;
+  S.lessonStars={};S.lessonReports={};
+  S.lastStudyDate=null;S.questDate=todayKey();
+  S.rl={byKey:{},total:0,pending:[],seenQ:{}};S.dayPlan=null;
+  currentReport=null;
+  try{stopQTimer(false);}catch(e){}
+  saveHistory();
+  renderProfile();renderLevel();renderPath();renderStats();renderReport();
+  show("home");
+  if(announce)toast("학습 기록을 초기화했어요. 1차시부터 새로 시작해요!");
+}
+$("#btn-reset-history").addEventListener("click",function(){
+  SFX.click();
+  var box=$("#reset-confirm");box.hidden=false;
+  box.scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+$("#btn-reset-cancel").addEventListener("click",function(){
+  SFX.click();$("#reset-confirm").hidden=true;
+});
+$("#btn-reset-do").addEventListener("click",function(){
+  SFX.click();$("#reset-confirm").hidden=true;closeSheet();
+  resetLearningHistory(true);
+});
 /* 문제를 풀 때마다 오늘 학습한 것으로 기록해 연속 일수를 잇는다 */
 function markStudyDay(){
   var today=todayKey();
@@ -3620,6 +3683,14 @@ function updateWriteCount(){
   el.textContent=writeLabel("chars",{n:String((S.quiz.writeText||[])[0]||"").length});
 }
 var writeSaveTimer=null;
+/* 듣기 상자: 캐릭터 + 안내 멘트 + 재생 버튼 (문제 화면·리포트 상세 공용) */
+function listenBoxHtml(q,id){
+  return '<div class="listen-box">'+
+    '<img class="listen-char" src="'+imgSrc(q.char)+'" alt="'+q.who+'">'+
+    '<div class="listen-text"><div class="listen-say">'+t("listenSay",{who:q.who})+'</div>'+
+    '<div class="listen-hint">'+t("listenHint")+'</div></div>'+
+    '<button class="playbtn" id="'+id+'" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>';
+}
 function renderQuestion(){
   var q=QUESTIONS[S.quiz.seq[S.quiz.i]];
   S.quiz.selected=null;S.quiz.orderPicked=[];S.quiz.writeText=[];
@@ -3630,8 +3701,7 @@ function renderQuestion(){
   $("#q-title").textContent=q.title;
   var body="";
   if(q.listen){
-    body+='<div class="listen-box">'+
-      '<button class="playbtn" id="btn-listen" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>';
+    body+=listenBoxHtml(q,"btn-listen");
   }
   if(q.passage)body+='<div class="passage">'+q.passage+'</div>';
   if(q.img)body+='<img class="q-img" src="'+q.img+'" alt="'+q.type+' 그림">';
@@ -3981,8 +4051,7 @@ function openReportQuestion(pos,r){
     '<span class="pill p">'+masteryLabel()+(m==null?"":" "+m+"%")+'</span></div>'+
     '<h3 class="rq-title jua">'+q.title+'</h3>';
   if(q.listen){
-    html+='<div class="listen-box">'+
-      '<button class="playbtn" id="rq-listen" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+    html+=listenBoxHtml(q,"rq-listen")+
       '<div class="rq-box"><b>'+t("listenScript")+'</b><br>'+
       q.listen.map(function(l){return l[0]+": "+l[1]}).join("<br>")+'</div>';
   }
@@ -4189,6 +4258,8 @@ function openSheet(page){
     if(on)found=p;
   });
   if(!found)return;
+  /* 설정을 다시 열 때는 초기화 확인 상자를 접어 둔다 */
+  if(page==="level")$("#reset-confirm").hidden=true;
   var SHEET_TITLES={level:"settings",friends:"sheetFriends",quests:"sheetQuests",types:"sheetTypes",langs:"sheetLangs",quality:"sheetQuality",effects:"sheetEffects"};
   $("#sheet-title").textContent=SHEET_TITLES[page]?t(SHEET_TITLES[page]):(found.dataset.title||"");
   $("#sheet-wrap").classList.add("on");
@@ -4212,8 +4283,30 @@ document.addEventListener("click",function(e){
 
 /* ---------- init ---------- */
 loadHistory();
+/* 주소에 ?reset=1 을 붙여 열면 설정의 초기화 확인 상자를 바로 띄운다.
+   링크만으로 기록이 지워지면 안 되므로, 지우는 것은 '초기화하기'를
+   직접 눌렀을 때만 한다. 주소에서 reset 표시만 떼어 둔다 */
+var resetFromUrl=false;
+(function(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var rv=params.get("reset");
+    if(rv===null||rv==="0"||rv==="false")return;
+    params.delete("reset");
+    var qs=params.toString();
+    try{history.replaceState(null,"",
+      location.pathname+(qs?"?"+qs:"")+location.hash);}catch(e){}
+    resetFromUrl=true;
+  }catch(e){}
+})();
 renderPath();renderTypes("listen");applyLang(S.lang);renderReport();
 saveHistory();
+if(resetFromUrl){
+  openSheet("level");
+  var resetBox=$("#reset-confirm");resetBox.hidden=false;
+  resetBox.scrollIntoView({block:"nearest"});
+  toast("학습 기록을 지우려면 '초기화하기'를 눌러 주세요.");
+}
 /* 창을 닫거나 다른 앱으로 넘어갈 때도 풀다 만 상태를 남긴다 */
 function persistOnLeave(){
   if(S.quiz){stopQTimer(true);saveCurrentState();}

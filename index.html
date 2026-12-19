@@ -279,8 +279,15 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* daily report: every question 1-10 — the OX badge overlaps the top
    corner of the number circle as one merged mark, time taken under
    the number, type name beside them, 숙련도 percent and bar */
-.type-item{display:flex;gap:11px;padding:13px 0 11px;border-bottom:2px dashed #ece7f7}
-.type-item:last-child{border-bottom:none;padding-bottom:2px}
+/* the whole row is one button: tapping anywhere on the block
+   (number, type name, 숙련도 bar) opens that question */
+.type-item{display:flex;gap:11px;width:calc(100% + 16px);margin:0 -8px;
+  padding:13px 8px 11px;border-bottom:2px dashed #ece7f7;border-radius:12px;
+  text-align:left}
+.type-item:last-child{border-bottom:none;padding-bottom:10px}
+.type-item:active{background:#f6f2ff}
+.type-item:active .qnum-btn{transform:scale(.92)}
+.type-item:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
 .type-left{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .qnum-btn{position:relative;flex:none;width:40px;height:40px;border-radius:50%;
   background:var(--green-bg);border:2px solid var(--green);color:var(--green-d);
@@ -293,7 +300,6 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
   font-size:12.5px;line-height:1;color:#fff;pointer-events:none}
 .type-item.ok .ox{background:var(--green)}
 .type-item.bad .ox{background:var(--red)}
-.qnum-btn:active{transform:scale(.92)}
 .qtime{font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap;line-height:1.2}
 .type-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .type-line{display:flex;align-items:center;gap:9px}
@@ -916,7 +922,7 @@ html,body{overflow-x:clip;max-width:100%}
     </div>
     <section class="card">
       <h2 data-i18n="byType">유형별 결과</h2>
-      <p class="sub">다음 차시 10문항은 이 결과를 반영해 다시 뽑아요. 번호를 누르면 그 문항을 볼 수 있어요.</p>
+      <p class="sub">다음 차시 10문항은 이 결과를 반영해 다시 뽑아요. 각 행을 누르면 그 문항의 문제와 해설, 정오를 볼 수 있어요.</p>
       <div id="r-types" style="margin-top:8px"></div>
     </section>
     <section class="card" id="r-review-card">
@@ -2922,7 +2928,7 @@ var LESSON_REPORT_LABEL={ko:"{n}차시 리포트",en:"Lesson {n} report",zh:"第
   ja:"{n}課レポート",vi:"Báo cáo Bài {n}",th:"รายงานบทที่ {n}",
   mn:"{n}-р хичээлийн тайлан",fr:"Rapport de la leçon {n}"};
 var currentReport=null;
-/* 번호를 누르면 그 문항 보기: 문제와 보기, 정답(과 내 답)을 확인한다 */
+/* 리포트 행 전체를 누르면 그 문항 보기: 문제와 보기, 정답(과 내 답), 해설을 확인한다 */
 function openReportQuestion(pos,r){
   var q=r.q,m=resultMastery(r);
   var L={
@@ -3024,28 +3030,31 @@ function renderLessonResult(rep,isReplay){
     if(!r)return "";
     var m=resultMastery(r);
     var sec=(typeof r.elapsedSec==="number")?r.elapsedSec:null;
-    return '<div class="type-item '+(r.ok?"ok":"bad")+'">'+
-      '<div class="type-left">'+
-        '<button type="button" class="qnum-btn" data-qpos="'+i+'" aria-label="'+
-          viewLabel.split("{n}").join(i+1)+', '+(r.ok?oxLabel[0]:oxLabel[1])+'">'+
-          '<span aria-hidden="true">'+(i+1)+'</span>'+
-          '<span class="ox" aria-hidden="true">'+(r.ok?"O":"X")+'</span></button>'+
-        '<span class="qtime"'+(sec==null?"":' role="img" aria-label="'+
-          timeLabel.split("{n}").join(sec)+'"')+'>'+
+    /* the whole row is the button, so tapping the number, the type
+       name or the 숙련도 bar all open the question and its 해설 */
+    return '<button type="button" class="type-item '+(r.ok?"ok":"bad")+'" data-qpos="'+i+'" aria-label="'+
+        viewLabel.split("{n}").join(i+1)+', '+(r.ok?oxLabel[0]:oxLabel[1])+', '+
+        typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+
+        (sec==null?"":', '+timeLabel.split("{n}").join(sec))+
+        (m==null?"":', '+masteryLabel()+" "+m+"%")+'">'+
+      '<span class="type-left" aria-hidden="true">'+
+        '<span class="qnum-btn">'+(i+1)+
+          '<span class="ox">'+(r.ok?"O":"X")+'</span></span>'+
+        '<span class="qtime">'+
           (sec==null?"—":secLabel.split("{n}").join(sec))+'</span>'+
-      '</div>'+
-      '<div class="type-main">'+
-        '<div class="type-line">'+
+      '</span>'+
+      '<span class="type-main" aria-hidden="true">'+
+        '<span class="type-line">'+
           '<span class="tn">'+typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+'</span>'+
-        '</div>'+
-        '<div class="type-mastery-row">'+
+        '</span>'+
+        '<span class="type-mastery-row">'+
           '<span class="tm-label">'+masteryLabel()+'</span>'+
-          '<div class="type-bar" role="img" aria-label="'+masteryLabel()+(m==null?"":" "+m+"%")+'">'+
-            '<i style="width:'+(m||0)+'%;background:'+(r.ok?"var(--green)":"var(--red)")+'"></i></div>'+
+          '<span class="type-bar">'+
+            '<i style="width:'+(m||0)+'%;background:'+(r.ok?"var(--green)":"var(--red)")+'"></i></span>'+
           '<b class="tm-pct">'+(m==null?"—":m+"%")+'</b>'+
-        '</div>'+
-      '</div>'+
-    '</div>';
+        '</span>'+
+      '</span>'+
+    '</button>';
   }).join("");
   var wrong=rep.results.filter(function(r){return !r.ok});
   $("#r-review-card").style.display=wrong.length?"":"none";

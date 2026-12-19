@@ -35,7 +35,8 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 /* top bar: plain stats, no pills */
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:9px;
   padding:8px 16px;background:#fff;border-bottom:2px solid var(--line)}
-.logo{display:flex;align-items:center;gap:7px;margin-right:auto}
+.logo{display:flex;align-items:center;gap:7px;margin-right:auto;padding:0 2px;min-height:40px}
+.logo:active{transform:scale(.97)}
 .logo img{width:34px;height:36px;object-fit:contain}
 .logo b{font-family:"Jua";font-size:21px;color:var(--green-d);letter-spacing:.02em}
 .stat{display:flex;align-items:center;gap:4px;font-weight:900;font-size:15px}
@@ -272,6 +273,54 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .type-row .tbar{width:104px;flex:none;height:13px;border-radius:7px;background:#ece7f7;overflow:hidden}
 .type-row .tbar i{display:block;height:100%;border-radius:7px;background:var(--blue)}
 .type-row .tv{width:64px;flex:none;text-align:right;font-weight:900;color:var(--muted)}
+/* daily report: every question 1-10 — OX above the number, time taken
+   under the number, type name beside them, 숙련도 percent and bar */
+.type-item{display:flex;gap:11px;padding:11px 0;border-bottom:2px dashed #ece7f7}
+.type-item:last-child{border-bottom:none;padding-bottom:2px}
+.type-left{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.type-left .ox{width:24px;height:24px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-family:"Jua","Noto Sans KR",sans-serif;
+  font-size:14px;line-height:1;color:#fff}
+.type-item.ok .ox{background:var(--green)}
+.type-item.bad .ox{background:var(--red)}
+.qnum-btn{flex:none;width:38px;height:38px;border-radius:50%;background:var(--green-bg);
+  border:2px solid var(--green);color:var(--green-d);
+  font-family:"Jua","Noto Sans KR",sans-serif;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center}
+.qnum-btn:active{transform:scale(.92)}
+.qtime{font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap;line-height:1.2}
+.type-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.type-line{display:flex;align-items:center;gap:9px}
+.type-line .tn{flex:1;min-width:0;font-size:14.5px;font-weight:900;line-height:1.4;word-break:keep-all}
+.type-mastery-row{display:flex;align-items:center;gap:9px;margin-top:9px}
+.type-mastery-row .tm-label{font-family:"Jua","Noto Sans KR",sans-serif;font-size:14px;
+  flex:none;white-space:nowrap}
+.type-mastery-row .tm-pct{font-family:"Jua","Noto Sans KR",sans-serif;font-size:20px;
+  line-height:1;flex:none;min-width:50px;text-align:right}
+.type-item.ok .tm-pct{color:var(--green-d)}
+.type-item.bad .tm-pct{color:var(--red-d)}
+.type-bar{flex:1;min-width:44px;height:12px;border-radius:6px;background:#ece7f7;overflow:hidden}
+.type-bar i{display:block;height:100%;border-radius:6px}
+/* question view from the report: problem, options, correct answer */
+.rq-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rq-title{font-size:20px;line-height:1.4;margin:12px 0 0}
+.rq-opt{display:flex;align-items:center;gap:11px;border:2px solid var(--line);border-radius:14px;
+  padding:12px 14px;margin-top:9px;font-size:15.5px;font-weight:700;line-height:1.5}
+.rq-opt .num{width:29px;height:29px;flex:none;border-radius:8px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#a79fc0}
+.rq-opt .rq-text{flex:1;min-width:0}
+.rq-opt .tag{flex:none;font-size:12px;font-weight:900;border-radius:999px;padding:3px 9px;background:#fff}
+.rq-opt.right{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
+.rq-opt.right .num{border-color:var(--green);color:var(--green-d)}
+.rq-opt.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red-d)}
+.rq-opt.wrong .num{border-color:var(--red);color:var(--red-d)}
+.rq-order{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rq-order .tile{cursor:default}
+.rq-order .tile.right{background:var(--green-bg);border-color:var(--green);color:var(--green-d)}
+.rq-order .tile.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red-d)}
+.rq-sec{font-family:"Jua","Noto Sans KR",sans-serif;font-size:16px;margin:16px 0 0}
+.rq-box{margin-top:10px;background:#f6f2ff;border-radius:14px;padding:12px 14px;
+  font-size:14px;line-height:1.65;font-weight:500}
 .review-item{border:2px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:10px}
 .review-item .rq{font-weight:700;font-size:14.5px;line-height:1.55}
 .review-item .ra{margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--muted)}
@@ -780,10 +829,10 @@ html,body{overflow-x:clip;max-width:100%}
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="logo">
-      <img data-img="piki-yellow" alt="피키">
+    <button type="button" class="logo" id="logo-home" aria-label="홈으로 가기">
+      <img data-img="piki-yellow" alt="">
       <b>SolPIK</b>
-    </div>
+    </button>
     <label class="lang-wrap" aria-label="언어 선택 / Language">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
       <select id="lang-select" aria-label="언어 선택 / Language">
@@ -861,7 +910,7 @@ html,body{overflow-x:clip;max-width:100%}
     </div>
     <section class="card">
       <h2 data-i18n="byType">유형별 결과</h2>
-      <p class="sub">다음 차시 10문항은 이 결과를 반영해 다시 뽑아요.</p>
+      <p class="sub">다음 차시 10문항은 이 결과를 반영해 다시 뽑아요. 번호를 누르면 그 문항을 볼 수 있어요.</p>
       <div id="r-types" style="margin-top:8px"></div>
     </section>
     <section class="card" id="r-review-card">
@@ -1035,6 +1084,10 @@ html,body{overflow-x:clip;max-width:100%}
           <div class="step"><div class="sn" style="background:var(--blue)">✓</div><div><b>행정·지도 업무 효율화</b><span>쓰기까지 자동 채점하고, 학습 데이터가 쌓여 커리큘럼 개편에 활용해요.</span></div></div>
         </div>
         <p class="sub" style="margin-top:12px">대학 커리큘럼 보유 여부에 따라 개인별 학습 또는 커리큘럼 연동으로 진행하며, 계약 후 14일 이내 오픈을 목표로 해요.</p>
+      </section>
+
+      <section class="sheet-page" data-page="report-q" data-title="문항 보기">
+        <div id="report-q-body"></div>
       </section>
 
     </div>
@@ -1403,6 +1456,22 @@ function t(key,vars){
 }
 function areaLabel(area){return t(area==="듣기"?"areaListen":area==="쓰기"?"areaWrite":"areaRead");}
 function typeLabel(type){return (TYPE_I18N[S.lang]&&TYPE_I18N[S.lang][type])||type;}
+function masteryLabel(){
+  return {ko:"숙련도",en:"Mastery",zh:"熟练度",ja:"習熟度",vi:"Độ thành thạo",
+    th:"ความชำนาญ",mn:"Эзэмшилт",fr:"Maîtrise"}[S.lang]||"숙련도";
+}
+/* 숙련도 shown for a report row: the value from when that question was
+   answered (saved with the result), so reopening an old lesson report
+   later does not show a newer value. Reports saved before this fall
+   back to the type's current 숙련도. */
+function resultMastery(r){
+  if(typeof r.mastery==="number"&&isFinite(r.mastery))
+    return Math.max(0,Math.min(100,Math.round(r.mastery)));
+  var rec=S.rl.byKey[qKey(r.q)];
+  if(rec&&typeof rec.mastery==="number")
+    return Math.max(0,Math.min(100,Math.round(rec.mastery*100)));
+  return null; /* no recorded 숙련도: show none rather than invent one */
+}
 function bandLabel(band){
   return t(band==="기초"?"bandFoundation":band==="도전"?"bandChallenge":band==="실전"?"bandMock":"bandCore");
 }
@@ -1412,6 +1481,7 @@ function applyLang(lang,announce){
   document.documentElement.lang=lang;
   $("#lang-select").value=lang;
   $$("[data-i18n]").forEach(function(el){el.textContent=t(el.dataset.i18n)});
+  $("#logo-home").setAttribute("aria-label",t("goHome"));
   $$(".lang[data-lang]").forEach(function(b){b.classList.toggle("sel",b.dataset.lang===lang)});
   renderLevel();renderPath();renderStats();renderReport();
   var seg=$("#type-seg .sel");if(seg)renderTypes(seg.dataset.area);
@@ -1445,11 +1515,19 @@ function todayKey(offsetDays){
   return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
 }
 function serResult(r){
-  return r&&r.q?{qIdx:r.q.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked)}:null;
+  return r&&r.q?{qIdx:r.q.qIdx,ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+    mastery:(typeof r.mastery==="number"?r.mastery:null),
+    orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
+    optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
+    elapsedSec:(typeof r.elapsedSec==="number"?r.elapsedSec:null)}:null;
 }
 function deResult(r){
   if(!r||typeof r.qIdx!=="number"||!QUESTIONS[r.qIdx])return null;
-  return {q:QUESTIONS[r.qIdx],ok:!!r.ok,picked:(r.picked==null?null:r.picked)};
+  return {q:QUESTIONS[r.qIdx],ok:!!r.ok,picked:(r.picked==null?null:r.picked),
+    mastery:(typeof r.mastery==="number"?r.mastery:null),
+    orderPicked:Array.isArray(r.orderPicked)?r.orderPicked.slice():null,
+    optOrder:Array.isArray(r.optOrder)?r.optOrder.slice():null,
+    elapsedSec:(typeof r.elapsedSec==="number"?r.elapsedSec:null)};
 }
 function deResults(list){
   var out=[];
@@ -1835,6 +1913,12 @@ function show(view){
 $("#bottomnav").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;SFX.click();
   show(b.dataset.view);
+});
+/* 상단 병아리·SolPIK 로고도 홈으로: 풀던 중이면 나가기와 똑같이
+   타이머를 멈추고 저장한 뒤 홈으로 간다 (아래 홈 버튼은 그대로) */
+$("#logo-home").addEventListener("click",function(){
+  if($("#view-quiz").classList.contains("on")){$("#btn-quit").click();return;}
+  SFX.click();show("home");
 });
 
 /* ---------- level select ---------- */
@@ -2501,9 +2585,7 @@ function showFeedback(q,ok){
   $("#fb-title").textContent=st.fbTitle;
   /* mastery of this type, shown first whether right or wrong */
   var mastery=Math.round(rlRec(q).mastery*100);
-  var masteryWord={ko:"숙련도",en:"Mastery",zh:"熟练度",ja:"習熟度",vi:"Độ thành thạo",
-    th:"ความชำนาญ",mn:"Эзэмшилт",fr:"Maîtrise"}[S.lang]||"숙련도";
-  $("#fm-label").textContent=typeNoLabel(q)+" · "+masteryWord;
+  $("#fm-label").textContent=typeNoLabel(q)+" · "+masteryLabel();
   $("#fm-pct").textContent=mastery+"%";
   $("#fb-mastery").hidden=false;
   var fmFill=$("#fm-fill");fmFill.style.width="0";
@@ -2717,6 +2799,12 @@ function gradeAnswer(timedOut){
     var st0=quiz.states[quiz.i]||(quiz.states[quiz.i]={});
     st0.timedOut=true;st0.timeLeft=0;
   }
+  /* 걸린 시간: 제한 60초에서 남은 시간을 뺀 값 (시간 초과면 60초) */
+  var remainMs=timedOut?0:(qTimerPos===quiz.i
+    ?Math.max(0,qTimerEnd-Date.now())
+    :(typeof (quiz.states[quiz.i]||{}).timeLeft==="number"
+      ?quiz.states[quiz.i].timeLeft:Q_TIME_MS));
+  var elapsedSec=Math.max(1,Math.min(60,Math.ceil((Q_TIME_MS-remainMs)/1000)));
   stopQTimer(true); /* 채점하면 해설 읽는 동안 타이머는 멈춘다 */
   $("#q-timer").classList.add("stopped");
   quiz.checked=true;
@@ -2738,9 +2826,13 @@ function gradeAnswer(timedOut){
     SFX.wrong();setTimeout(SFX.heart,260);popStat("#stat-heart");
     buzz([70,50,70]);
   }
-  quiz.results[quiz.i]={q:q,ok:ok,picked:quiz.selected};
+  quiz.results[quiz.i]={q:q,ok:ok,picked:quiz.selected,elapsedSec:elapsedSec,
+    orderPicked:quiz.orderPicked.slice(),
+    optOrder:(quiz.variants[quiz.i]||{}).optOrder
+      ?quiz.variants[quiz.i].optOrder.slice():null};
   saveCurrentState();
   adaptAfterAnswer(quiz,q,ok);
+  quiz.results[quiz.i].mastery=Math.round(rlRec(q).mastery*100);
   markChecked(q,ok);
   renderQuizNav();
   var btn=showFeedback(q,ok);
@@ -2822,6 +2914,67 @@ $("#btn-quit").addEventListener("click",function(){
 var LESSON_REPORT_LABEL={ko:"{n}차시 리포트",en:"Lesson {n} report",zh:"第{n}课报告",
   ja:"{n}課レポート",vi:"Báo cáo Bài {n}",th:"รายงานบทที่ {n}",
   mn:"{n}-р хичээлийн тайлан",fr:"Rapport de la leçon {n}"};
+var currentReport=null;
+/* 번호를 누르면 그 문항 보기: 문제와 보기, 정답(과 내 답)을 확인한다 */
+function openReportQuestion(pos,r){
+  var q=r.q,m=resultMastery(r);
+  var L={
+    title:{ko:"{n}번 문항",en:"Question {n}",zh:"第{n}题",ja:"{n}番の問題",
+      vi:"Câu {n}",th:"ข้อ {n}",mn:"{n}-р асуулт",fr:"Question {n}"},
+    answer:{ko:"정답",en:"Answer",zh:"正确答案",ja:"正解",vi:"Đáp án",
+      th:"คำตอบ",mn:"Зөв хариулт",fr:"Bonne réponse"},
+    mine:{ko:"내 답",en:"My answer",zh:"我的答案",ja:"自分の答え",vi:"Đáp án của tôi",
+      th:"คำตอบของฉัน",mn:"Миний хариулт",fr:"Ma réponse"},
+    explain:{ko:"해설",en:"Explanation",zh:"解析",ja:"解説",vi:"Giải thích",
+      th:"คำอธิบาย",mn:"Тайлбар",fr:"Explication"},
+    correctOrder:{ko:"정답 순서",en:"Correct order",zh:"正确顺序",ja:"正しい順序",
+      vi:"Thứ tự đúng",th:"ลำดับที่ถูก",mn:"Зөв дараалал",fr:"Ordre correct"},
+    myOrder:{ko:"내 순서",en:"My order",zh:"我的顺序",ja:"自分の順序",vi:"Thứ tự của tôi",
+      th:"ลำดับของฉัน",mn:"Миний дараалал",fr:"Mon ordre"}
+  };
+  function lab(k){return (L[k][S.lang]||L[k].ko);}
+  var html='<div class="rq-meta"><span class="pill b">'+typeNoLabel(q)+' · '+typeLabel(q.type)+'</span>'+
+    '<span class="pill '+(r.ok?"g":"r")+'">'+(r.ok?"O":"X")+'</span>'+
+    '<span class="pill p">'+masteryLabel()+(m==null?"":" "+m+"%")+'</span></div>'+
+    '<h3 class="rq-title jua">'+q.title+'</h3>';
+  if(q.listen){
+    html+='<div class="listen-box"><img src="'+imgSrc(q.char)+'" alt="'+q.who+'">'+
+      '<div class="lt"><b>'+t("listenSay",{who:q.who})+'</b>'+t("listenHint")+'</div>'+
+      '<button class="playbtn" id="rq-listen" aria-label="듣기 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+      '<div class="rq-box"><b>'+t("listenScript")+'</b><br>'+
+      q.listen.map(function(l){return l[0]+": "+l[1]}).join("<br>")+'</div>';
+  }
+  if(q.passage)html+='<div class="passage">'+q.passage+'</div>';
+  if(q.kind==="order"){
+    html+='<h4 class="rq-sec">'+lab("correctOrder")+'</h4><div class="rq-order">'+
+      q.order.map(function(ti,i){
+        return '<span class="tile right">'+(i+1)+'. '+q.tiles[ti]+'</span>';
+      }).join("")+'</div>';
+    if(!r.ok&&r.orderPicked&&r.orderPicked.length){
+      html+='<h4 class="rq-sec">'+lab("myOrder")+'</h4><div class="rq-order">'+
+        r.orderPicked.map(function(ti,i){
+          return '<span class="tile wrong">'+(i+1)+'. '+q.tiles[ti]+'</span>';
+        }).join("")+'</div>';
+    }
+  }else{
+    var order=(r.optOrder&&r.optOrder.length===q.options.length)
+      ?r.optOrder:q.options.map(function(_,i){return i});
+    html+=order.map(function(oi,i){
+      var cls=oi===q.answer?" right":(oi===r.picked?" wrong":"");
+      var tag=oi===q.answer?'<span class="tag">'+lab("answer")+'</span>'
+        :(oi===r.picked?'<span class="tag">'+lab("mine")+'</span>':"");
+      return '<div class="rq-opt'+cls+'"><span class="num">'+(i+1)+'</span>'+
+        '<span class="rq-text">'+q.options[oi]+'</span>'+tag+'</div>';
+    }).join("");
+  }
+  html+='<div class="rq-box"><b>'+lab("explain")+'</b><br>'+
+    (S.lang==="en"?q.en:q.explain)+'</div>';
+  $("#report-q-body").innerHTML=html;
+  openSheet("report-q");
+  $("#sheet-title").textContent=lab("title").split("{n}").join(pos+1);
+  var lb=$("#rq-listen");
+  if(lb)lb.addEventListener("click",function(){speak(q,lb)});
+}
 function renderLessonResult(rep,isReplay){
   var acc=rep.acc,stars=rep.stars;
   $("#result-face").src=imgSrc(acc>=70?"piki-yellow":acc>=40?"piki-green":"piki-blue");
@@ -2846,16 +2999,45 @@ function renderLessonResult(rep,isReplay){
   countUp($("#r-acc"),acc,"%");
   $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:QUESTIONS.length});
   $("#r-combo").textContent=rep.best;
-  /* type breakdown */
-  var byType={};
-  rep.results.forEach(function(r){
-    var k=r.q.area+" · "+r.q.type;
-    byType[k]=byType[k]||{ok:0,n:0,label:typeNoLabel(r.q)+" · "+typeLabel(r.q.type)};
-    byType[k].n++;if(r.ok)byType[k].ok++;
-  });
-  $("#r-types").innerHTML=Object.keys(byType).map(function(k){
-    var v=byType[k],p=Math.round(v.ok/v.n*100);
-    return '<div class="type-row"><div class="tn">'+v.label+'</div><div class="tbar"><i style="width:'+p+'%;background:'+(p===100?"var(--green)":"var(--red)")+'"></i></div><div class="tv">'+v.ok+'/'+v.n+'</div></div>';
+  /* every question 1-10: number, type name, OX, and beside it the
+     숙련도 percent from the feedback shown right after answering */
+  currentReport=rep;
+  var oxLabel={ko:["정답","틀림"],en:["Correct","Wrong"],zh:["答对","答错"],
+    ja:["正解","不正解"],vi:["Đúng","Sai"],th:["ถูก","ผิด"],
+    mn:["Зөв","Буруу"],fr:["Correct","Faux"]}[S.lang]||["정답","틀림"];
+  var viewLabel={ko:"{n}번 문항 보기",en:"View question {n}",zh:"查看第{n}题",
+    ja:"{n}番の問題を見る",vi:"Xem câu {n}",th:"ดูข้อ {n}",
+    mn:"{n}-р асуултыг үзэх",fr:"Voir la question {n}"}[S.lang]||"{n}번 문항 보기";
+  var timeLabel={ko:"걸린 시간 {n}초",en:"Took {n}s",zh:"用时{n}秒",
+    ja:"かかった時間 {n}秒",vi:"Mất {n} giây",th:"ใช้เวลา {n} วินาที",
+    mn:"{n} секунд зарцуулсан",fr:"Temps : {n} s"}[S.lang]||"걸린 시간 {n}초";
+  var secLabel={ko:"{n}초",en:"{n}s",zh:"{n}秒",ja:"{n}秒",vi:"{n} giây",
+    th:"{n} วิ",mn:"{n} сек",fr:"{n} s"}[S.lang]||"{n}초";
+  $("#r-types").innerHTML=rep.results.map(function(r,i){
+    if(!r)return "";
+    var m=resultMastery(r);
+    var sec=(typeof r.elapsedSec==="number")?r.elapsedSec:null;
+    return '<div class="type-item '+(r.ok?"ok":"bad")+'">'+
+      '<div class="type-left">'+
+        '<span class="ox" role="img" aria-label="'+(r.ok?oxLabel[0]:oxLabel[1])+'">'+(r.ok?"O":"X")+'</span>'+
+        '<button type="button" class="qnum-btn" data-qpos="'+i+'" aria-label="'+
+          viewLabel.split("{n}").join(i+1)+'">'+(i+1)+'</button>'+
+        '<span class="qtime"'+(sec==null?"":' role="img" aria-label="'+
+          timeLabel.split("{n}").join(sec)+'"')+'>'+
+          (sec==null?"—":secLabel.split("{n}").join(sec))+'</span>'+
+      '</div>'+
+      '<div class="type-main">'+
+        '<div class="type-line">'+
+          '<span class="tn">'+typeNoLabel(r.q)+' · '+typeLabel(r.q.type)+'</span>'+
+        '</div>'+
+        '<div class="type-mastery-row">'+
+          '<span class="tm-label">'+masteryLabel()+'</span>'+
+          '<div class="type-bar" role="img" aria-label="'+masteryLabel()+(m==null?"":" "+m+"%")+'">'+
+            '<i style="width:'+(m||0)+'%;background:'+(r.ok?"var(--green)":"var(--red)")+'"></i></div>'+
+          '<b class="tm-pct">'+(m==null?"—":m+"%")+'</b>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
   }).join("");
   var wrong=rep.results.filter(function(r){return !r.ok});
   $("#r-review-card").style.display=wrong.length?"":"none";
@@ -2899,6 +3081,11 @@ function finishQuiz(){
   renderLevel(); /* also refreshes the translated hero line for the next lesson */
   saveHistory();
 }
+$("#r-types").addEventListener("click",function(e){
+  var b=e.target.closest("[data-qpos]");if(!b||!currentReport)return;
+  var pos=+b.dataset.qpos,r=currentReport.results[pos];
+  if(r){SFX.click();openReportQuestion(pos,r);}
+});
 $("#btn-result-home").addEventListener("click",function(){SFX.click();show("home")});
 $("#btn-start-today").addEventListener("click",function(){SFX.click();startQuiz()});
 

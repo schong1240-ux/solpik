@@ -2439,12 +2439,28 @@ function loadHistory(){
     S.dayPlan={lesson:d.dayPlan.lesson,seq:d.dayPlan.seq.slice(),
       slotReason:d.dayPlan.slotReason||{},variants:d.dayPlan.variants||{}};
   S.quiz=deQuiz(d.quiz);
+  /* 푼 문제 기록이 리포트·풀다 만 퀴즈에만 남아 있는 옛 저장본도
+     반복 검사가 볼 수 있게 합쳐 둔다 */
+  Object.keys(S.lessonReports).forEach(function(k){
+    (S.lessonReports[k].results||[]).forEach(function(r){
+      if(r&&r.q&&!(S.rl.seenQ[r.q.qIdx]>0))S.rl.seenQ[r.q.qIdx]=1;});
+  });
+  if(S.quiz)(S.quiz.results||[]).forEach(function(r){
+    if(r&&r.q&&!(S.rl.seenQ[r.q.qIdx]>0))S.rl.seenQ[r.q.qIdx]=1;});
   /* 옛 저장본에 도전 문제가 들어 있어도 조건을 못 채우면 빼 둔다 */
   if(S.quiz)sanitizeChallengeSlots(S.quiz.seq,S.quiz.slotReason,
     S.quiz.results,S.quiz.variants,S.quiz.states);
   if(S.dayPlan)sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,
     S.quiz&&S.quiz.lesson===S.dayPlan.lesson?S.quiz.results:null,
     S.dayPlan.variants,null);
+  /* 옛 저장본 세트에 같은 문제가 반복돼 있으면 안 푼 칸만 바꾼다 */
+  if(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93))
+    repairSeqDuplicates(S.quiz.seq,S.quiz.slotReason,
+      S.quiz.variants,S.quiz.states,S.quiz.results);
+  if(S.dayPlan&&S.dayPlan.lesson===Math.min(S.lesson,93))
+    repairSeqDuplicates(S.dayPlan.seq,S.dayPlan.slotReason,
+      S.dayPlan.variants,null,
+      S.quiz&&S.quiz.lesson===S.dayPlan.lesson?S.quiz.results:null);
   /* 날짜가 바뀌면 오늘 퀘스트만 새로 세고, 학습 이력은 그대로 둔다.
      연속 학습은 어제까지 이어졌으면 유지, 이틀 이상 비면 끊긴 것으로 본다. */
   if(S.questDate!==todayKey()){
@@ -3082,6 +3098,11 @@ function initialAbility(lesson){
      조건을 다시 만족할 때까지 미뤄진다.
    · 같은 문제는 한 차시에 두 번 나오지 않는다. 한 차시 10문항은
      서로 다른 문제 10개로만 뽑는다(예약 출제도 마찬가지).
+   · 이미 푼 문제, 그리고 지문·대화·보기가 이미 푼 문제와 같은
+     문제는 새 문제가 남아 있는 동안 다시 내지 않는다. 약점·강화·
+     복습 예약도 같은 문제를 그대로 반복하지 않고 같은 유형의
+     새 유사 문항으로 바꿔 낸다. 한 세트 안에서도 지문이 같은
+     문제가 둘 들어가지 않는다.
    · 다시 나올 때는 보기 순서를 섞어 위치 암기를 막는다. */
 function rlRec(q){
   var k=qKey(q);
@@ -3189,9 +3210,156 @@ function setSlot(quiz,slot,qIdx,reason){
       seenBefore||!!(S.rl.byKey[qKey(QUESTIONS[qIdx])]||{}).seen,prevV);
   }
 }
+/* ---- 같은 문제 반복 방지 ----
+   문제 은행에는 지문·대화를 공유하는 유사 문항이 섞여 있어(예: 세부
+   내용과 중심 내용이 같은 대화를 쓰는 쌍, 앞 차시 문제와 지문·보기가
+   같은 문항) 번호만 다르면 같은 문제로 느껴진다. 그래서 문제마다
+   지문·대화의 핵심 문장과 보기 묶음을 내용 키로 뽑아 두고, 이미 푼
+   문제나 같은 세트에 들어간 문제와 키가 겹치면 같은 문제로 본다.
+   템플릿 문장(안내 마무리, 태도 표현 등)은 키에서 뺀다. */
+var Q_TEMPLATE_SENT=[
+  /자세한 내용은 안내문을 확인해 주시기 바랍니다/,
+  /물론 개인마다 상황은 다를 수 있습니다/,
+  /물론 한 가지 방법만으로 모든 문제가 해결되지는 않는다/,
+  /관련 기관은 앞으로도 이런 흐름이 이어질 것으로 보고 있다/,
+  /오늘은 .+에 대해 (알려 드리려고|말씀드리겠습니다)/,
+  /요즘 .+에 대해 이야기하는 사람이 많습니다/,
+  /이처럼 .+에 대한 관심이 커지고 있다/,
+  /에 대한 논의가 이어지고 있다/,
+  /이대로 두면 문제가 더 커질까 봐 걱정입니다/,
+  /앞으로 더 좋아질 것이라고 기대합니다/,
+  /지금의 방식에는 분명한 문제가 있다고 봅니다/,
+  /무엇보다 이 점을 꼭 기억해야 합니다/];
+function qBodyText(q){
+  var parts=[];
+  if(q.passage)parts.push(q.passage.replace(/<[^>]+>/g," ").replace(/&nbsp;/g," "));
+  if(q.listen)q.listen.forEach(function(l){parts.push(l[1]);});
+  if(q.tiles)parts.push(q.tiles.join(" "));
+  return parts.join(" ").replace(/\s+/g," ").trim();
+}
+function qCoreKeys(q){
+  if(q._coreKeys)return q._coreKeys;
+  var keys={},text=qBodyText(q);
+  (text.match(/[^.!?]+[.!?]+/g)||[text]).forEach(function(s){
+    s=s.trim();
+    if(s.length<12)return;
+    if(Q_TEMPLATE_SENT.some(function(re){return re.test(s);}))return;
+    keys["s:"+s]=true;
+  });
+  /* 보기 묶음이 통째로 같으면 지문이 조금 달라도 같은 문제다.
+     태도·문장 삽입은 보기 묶음 자체가 템플릿이라 제외한다 */
+  if(q.options&&q.type!=="태도·방식 파악"&&q.type!=="문장 삽입")
+    keys["o:"+q.area+":"+q.type+":"+q.options.slice().sort().join("|")]=true;
+  if(q.tiles)keys["t:"+q.tiles.slice().sort().join("|")]=true;
+  if(!Object.keys(keys).length)keys["b:"+text]=true;
+  q._coreKeys=keys;
+  return keys;
+}
+function sharesKeys(q,keySet){
+  var keys=qCoreKeys(q);
+  for(var k in keys)if(keySet[k])return true;
+  return false;
+}
+function addKeys(keySet,q){
+  var keys=qCoreKeys(q);
+  for(var k in keys)keySet[k]=true;
+}
+function seenContentKeys(){
+  var set={};
+  Object.keys(S.rl.seenQ).forEach(function(idx){
+    if(S.rl.seenQ[idx]&&QUESTIONS[idx])addKeys(set,QUESTIONS[idx]);
+  });
+  return set;
+}
+/* 후보 등급: 0 안 푼 새 문제, 1 안 풀었지만 푼 문제와 내용이 겹침,
+   2 이미 푼 문제, 3 세트 안 문제와 내용이 겹침, 4 둘 다 겹침 */
+function candidateTier(q,seenKeys,setKeys){
+  var seen=!!S.rl.seenQ[q.qIdx];
+  var shareSeen=sharesKeys(q,seenKeys),shareSet=sharesKeys(q,setKeys);
+  if(!seen&&!shareSeen&&!shareSet)return 0;
+  if(!seen&&!shareSet)return 1;
+  if(seen&&!shareSet)return 2;
+  if(!seen)return 3;
+  return 4;
+}
+/* 반복되는 칸을 대신할 문제 찾기: 내용까지 새 문항(등급 0)이
+   영역 균형·유형·차시 거리보다 무조건 먼저다. 등급이 같은 후보
+   안에서는 영역 균형, 같은 유형, 수준과 차시 거리가 가까운 순으로
+   고른다. 도전 문항은 조건을 채우고 세트에 자리가 있을 때만
+   후보가 된다 */
+function findFreshReplacement(orig,usedIdx,seenKeys,setKeys,eligible,keptChallenge,target){
+  var tag=currentLessonTag(),best=null,bestScore=null,bestTier=null;
+  var areaCount={};
+  Object.keys(usedIdx).forEach(function(idx){
+    if(QUESTIONS[idx])areaCount[QUESTIONS[idx].area]=
+      (areaCount[QUESTIONS[idx].area]||0)+1;});
+  QUESTIONS.forEach(function(c){
+    if(usedIdx[c.qIdx])return;
+    if(isChallengeBand(c)&&!(eligible&&keptChallenge<2))return;
+    var tier=candidateTier(c,seenKeys,setKeys);
+    var overArea=(areaCount[c.area]||0)>=(c.area==="쓰기"?3:5)?1:0;
+    var lessonDist=c.lesson<=tag?(tag-c.lesson)*0.6:(c.lesson-tag);
+    /* 같은 유형이라도 너무 먼 차시 문항을 끌어오지는 않는다 */
+    var typeRank=(c.area===orig.area&&c.type===orig.type&&lessonDist<=10)?0:
+      (c.area===orig.area?1:2);
+    var score=[tier,overArea,typeRank,lessonDist,
+      Math.abs(bandScore(c.band)-target),
+      S.rl.seenQ[c.qIdx]||0,c.qIdx];
+    if(!bestScore){best=c;bestScore=score;bestTier=tier;return;}
+    for(var i=0;i<score.length;i++){
+      if(score[i]<bestScore[i]){best=c;bestScore=score;bestTier=tier;break;}
+      if(score[i]>bestScore[i])break;
+    }
+  });
+  return best?{q:best,tier:bestTier}:null;
+}
+/* 교체는 등급이 실제로 낮아질 때만 한다. 등급이 같은 중복 문항으로
+   바꿔 봐야 반복이 그대로이기 때문이다. 단, 도전 부적격·초과 칸은
+   등급이 나빠지지 않는 비도전 문항으로 바꿔 도전 규칙을 지킨다 */
+function shouldReplaceDuplicate(repl,tier,chalBad){
+  if(!repl)return false;
+  if(repl.tier<tier)return true;
+  return !!(chalBad&&!isChallengeBand(repl.q)&&repl.tier<=tier);
+}
+/* 저장된 세트(오늘 세트·풀다 만 퀴즈)에 반복이 들어 있으면 아직
+   안 푼 칸만 새 문제로 바꾼다. 이미 푼 칸과 결과는 건드리지 않는다 */
+function repairSeqDuplicates(seq,slotReason,variants,states,results){
+  if(!seq)return;
+  var eligible=challengeEligible(),seenKeys=seenContentKeys(),
+      setKeys={},keptChallenge=0;
+  seq.forEach(function(x,slot){
+    if(x==null||!QUESTIONS[x])return;
+    var q=QUESTIONS[x];
+    if(!(results&&results[slot])){
+      var tier=candidateTier(q,seenKeys,setKeys);
+      var chalBad=isChallengeBand(q)&&(!eligible||keptChallenge>=2);
+      if(tier>0||chalBad){
+        var used={},totalChal=0;
+        seq.forEach(function(y){if(y!=null){used[y]=true;
+          if(QUESTIONS[y]&&isChallengeBand(QUESTIONS[y]))totalChal++;}});
+        /* 뒤쪽 칸의 도전 문항까지 세어, 교체로 도전이 2개를 넘지 않게 한다 */
+        var otherChal=totalChal-(isChallengeBand(q)?1:0);
+        var repl=findFreshReplacement(q,used,seenKeys,setKeys,eligible,
+          Math.max(keptChallenge,Math.min(otherChal,2)),2);
+        if(shouldReplaceDuplicate(repl,tier,chalBad)){
+          seq[slot]=repl.q.qIdx;
+          if(slotReason&&(!(repl.q.area===q.area&&repl.q.type===q.type)||
+              slotReason[slot]==="fresh"||slotReason[slot]==="challenge"))
+            slotReason[slot]=classifyReason(repl.q);
+          if(variants)variants[slot]=makeVariant(repl.q,
+            !!(S.rl.byKey[qKey(repl.q)]||{}).seen,null);
+          if(states)delete states[slot];
+          q=repl.q;
+        }
+      }
+    }
+    addKeys(setKeys,q);
+    if(isChallengeBand(q))keptChallenge++;
+  });
+}
 /* 차시 구성: 현재 차시에 태그된 기출 유형 유사 문항 10개가 기본 세트다.
    여기에 어제 쌓인 약점·강화·복습 예약을 최대 4개까지 얹되, 같은 문제를
-   그대로 반복하기보다 같은 번호·유형의 새 유사 문항을 먼저 쓴다.
+   그대로 반복하지 않고 같은 번호·유형의 새 유사 문항으로 바꿔 낸다.
    신규 유형이 남아 있는 초반 차시(1~2차시)에서는 예약을 미뤄 모든
    유형을 한 번씩 먼저 보게 하고, 도전 문항은 조건을 채운 뒤에만
    뒤쪽 칸에 최대 2개까지 들어간다. */
@@ -3238,23 +3406,41 @@ function fillRemaining(quiz,target,rng){
       var bw=(b.reason==="weak"||b.reason==="retry")?0:1;
       return aw-bw||a.dueAt-b.dueAt;});
   var weakEntries=[],dueEntries=[],replaced=0;
+  /* 이미 푼 문제·기본 세트와 내용이 겹치는 후보는 예약 몫으로 쓰지
+     않는다. 차시 거리 제한을 두면 유형이 드문 예약은 후보가 없어
+     같은 문제가 그대로 반복되므로, 거리 제한 없이 가장 가까운
+     새 유사 문항을 찾고 없으면 예약을 다음 차시로 미룬다 */
+  var seenKeys=seenContentKeys(),entryKeys={};
+  entries.forEach(function(e){addKeys(entryKeys,QUESTIONS[e.qIdx]);});
   function similarCandidate(dueQ){
     var pools=[
       function(q){return qKey(q)===qKey(dueQ);},
       function(q){return q.area===dueQ.area&&q.type===dueQ.type;}];
+    /* 1순위: 푼 문제와도 세트와도 겹치지 않는 새 문항(등급 0).
+       2순위: 세트와만 겹치지 않는 새 문항(문장 일부 재사용은 허용).
+       등급 0 문항이 먼 차시에라도 남아 있으면 등급 1 문항을 골라
+       반복을 만들지 않고, 예약을 다음 차시로 미룬다 */
+    var freshFar=false;
+    for(var pass=0;pass<2;pass++){
     for(var p=0;p<pools.length;p++){
       var cand=QUESTIONS.filter(function(q){
           return pools[p](q)&&!counts[q.qIdx]&&!inEntries[q.qIdx]&&
-            !S.rl.seenQ[q.qIdx]&&q.lesson<=tag+3&&
+            !S.rl.seenQ[q.qIdx]&&!sharesKeys(q,entryKeys)&&
+            (pass>0||!sharesKeys(q,seenKeys))&&
             (eligible&&challengeN<2||!isChallengeBand(q));})
         .sort(function(a,b){
-          return Math.abs(a.lesson-tag)-Math.abs(b.lesson-tag)||
+          var ad=a.lesson<=tag?(tag-a.lesson)*0.6:(a.lesson-tag);
+          var bd=b.lesson<=tag?(tag-b.lesson)*0.6:(b.lesson-tag);
+          return ad-bd||
             Math.abs(bandScore(a.band)-target)-Math.abs(bandScore(b.band)-target)||
             a.qIdx-b.qIdx;});
-      if(cand.length)return cand[0];
+      /* 너무 먼 차시의 문항까지 끌어오지는 않고 예약을 미룬다 */
+      if(cand.length&&cand[0].lesson<=tag+10)return cand[0];
+      if(pass===0&&cand.length)freshFar=true;
     }
-    return (!inEntries[dueQ.qIdx]&&(eligible&&challengeN<2||!isChallengeBand(dueQ)))
-      ?dueQ:null;
+    if(pass===0&&freshFar)return null;
+    }
+    return null;
   }
   due.forEach(function(d){
     if(replaced>=dueCap)return;
@@ -3268,22 +3454,44 @@ function fillRemaining(quiz,target,rng){
       same.due=true;d.placed=true;replaced++;return;
     }
     var cand=similarCandidate(dueQ);
-    if(!cand)return;
+    if(!cand){
+      /* 같은 유형의 새 문항이 다 떨어졌으면 이 예약은 버린다.
+         도전 자리 부족처럼 다음 차시에 풀릴 사유면 그대로 남긴다 */
+      var anyFresh=QUESTIONS.some(function(q){
+        return q.area===dueQ.area&&q.type===dueQ.type&&
+          !S.rl.seenQ[q.qIdx]&&!inEntries[q.qIdx];});
+      if(!anyFresh)d.placed=true;
+      return;
+    }
     var entry={qIdx:cand.qIdx,reason:reasonKindOf(d.reason,cand),due:true};
     if(d.reason==="weak"||d.reason==="retry")weakEntries.push(entry);
     else dueEntries.push({entry:entry,dueAt:d.dueAt});
     inEntries[cand.qIdx]=true;
+    addKeys(entryKeys,cand);
     if(isChallengeBand(cand))challengeN++;
     d.placed=true;replaced++;
   });
-  /* 예약이 들어간 만큼 기본 세트 뒤쪽(신규·도전이 아닌 칸부터)을 뺀다 */
+  /* 예약이 들어간 만큼 기본 세트에서 뺀다. 뒤쪽부터 빼면 쓰기가
+     매번 밀려나므로, 영역이 몰린 쪽에서 신규·도전이 아닌 칸,
+     이미 푼 문제와 겹치는 칸부터 뺀다 */
   var removeN=weakEntries.length+dueEntries.length;
   for(var r=0;r<removeN&&entries.length;r++){
-    var cut=-1;
-    for(var i=entries.length-1;i>=0;i--){
-      var q=QUESTIONS[entries[i].qIdx];
-      if(!entries[i].due&&entries[i].reason!=="fresh"&&!isChallengeBand(q)){cut=i;break;}
-    }
+    var areaCount={};
+    entries.concat(weakEntries,dueEntries.map(function(d){return d.entry;}))
+      .forEach(function(e){
+        var a=QUESTIONS[e.qIdx].area;areaCount[a]=(areaCount[a]||0)+1;});
+    var cut=-1,cutScore=null;
+    entries.forEach(function(e,i){
+      if(e.due)return;
+      var q=QUESTIONS[e.qIdx];
+      var score=[(e.reason==="fresh"?1:0)+(isChallengeBand(q)?2:0),
+        -areaCount[q.area],-candidateTier(q,seenKeys,{}),-i];
+      if(!cutScore){cut=i;cutScore=score;return;}
+      for(var j=0;j<score.length;j++){
+        if(score[j]<cutScore[j]){cut=i;cutScore=score;break;}
+        if(score[j]>cutScore[j])break;
+      }
+    });
     if(cut<0)cut=entries.length-1;
     delete inEntries[entries[cut].qIdx];
     entries.splice(cut,1);
@@ -3293,22 +3501,60 @@ function fillRemaining(quiz,target,rng){
     var pos=Math.max(0,Math.min(final.length,d.dueAt));
     final.splice(pos,0,d.entry);
   });
-  /* 기본 세트가 모자라면 가까운 차시의 안 푼 문항으로 채운다 */
+  /* 기본 세트가 모자라면 내용까지 새 문항(등급 0)부터 채운다.
+     등급이 영역 균형·차시 거리보다 먼저이고, 채울 때마다 세트
+     내용 키를 갱신해 방금 넣은 문항과 겹치는 문항도 피한다 */
   if(final.length<slots.length){
+    entryKeys={};
+    final.forEach(function(e){addKeys(entryKeys,QUESTIONS[e.qIdx]);});
     var extra=QUESTIONS.filter(function(q){
-        return !counts[q.qIdx]&&!inEntries[q.qIdx]&&
-          (eligible&&challengeN<2||!isChallengeBand(q));})
-      .sort(function(a,b){
-        return (S.rl.seenQ[a.qIdx]?1:0)-(S.rl.seenQ[b.qIdx]?1:0)||
-          Math.abs(a.lesson-tag)-Math.abs(b.lesson-tag)||a.qIdx-b.qIdx;});
+        return !counts[q.qIdx]&&!inEntries[q.qIdx];});
     while(final.length<slots.length&&extra.length){
-      var q=extra.shift();
+      extra.sort(function(a,b){
+        return candidateTier(a,seenKeys,entryKeys)-
+            candidateTier(b,seenKeys,entryKeys)||
+          Math.abs(a.lesson-tag)-Math.abs(b.lesson-tag)||a.qIdx-b.qIdx;});
+      var pick=0;
+      while(pick<extra.length&&isChallengeBand(extra[pick])&&
+          !(eligible&&challengeN<2))pick++;
+      if(pick>=extra.length)pick=0; /* 빈 칸보다는 도전 문항으로 채운다 */
+      var q=extra.splice(pick,1)[0];
       final.push({qIdx:q.qIdx,reason:classifyReason(q),due:false});
       inEntries[q.qIdx]=true;
+      addKeys(entryKeys,q);
       if(isChallengeBand(q))challengeN++;
     }
   }
   final=final.slice(0,slots.length);
+  /* 반복 검사: 기본 세트에 이미 푼 문제나 지문·보기가 같은 문제가
+     들어 있으면(앞 차시에서 끌어다 쓴 문제, 지문을 공유하는 쌍 등)
+     같은 영역·유형의 새 문제로 바꾼다. 새 문제가 다 떨어진 뒤에야
+     등급이 같은 반복을 그대로 둔다 */
+  var setKeys={},keptChallenge=0;
+  final.forEach(function(e){
+    var q=QUESTIONS[e.qIdx];
+    var tier=candidateTier(q,seenKeys,setKeys);
+    var chalBad=isChallengeBand(q)&&(!eligible||keptChallenge>=2);
+    if(tier>0||chalBad){
+      var used={},totalChal=0;
+      final.forEach(function(x){used[x.qIdx]=true;
+        if(isChallengeBand(QUESTIONS[x.qIdx]))totalChal++;});
+      Object.keys(counts).forEach(function(idx){used[idx]=true;});
+      /* 뒤쪽 칸의 도전 문항까지 세어, 교체로 도전이 2개를 넘지 않게 한다 */
+      var otherChal=totalChal-(isChallengeBand(q)?1:0);
+      var repl=findFreshReplacement(q,used,seenKeys,setKeys,eligible,
+        Math.max(keptChallenge,Math.min(otherChal,2)),target);
+      if(shouldReplaceDuplicate(repl,tier,chalBad)){
+        e.qIdx=repl.q.qIdx;
+        if(!(repl.q.area===q.area&&repl.q.type===q.type)||
+            e.reason==="fresh"||e.reason==="challenge")
+          e.reason=classifyReason(repl.q);
+        q=repl.q;
+      }
+    }
+    addKeys(setKeys,q);
+    if(isChallengeBand(q))keptChallenge++;
+  });
   /* 약점은 앞쪽, 도전은 뒤쪽에 둔다 */
   final.sort(function(a,b){
     var aw=a.reason==="weak"?0:1,bw=b.reason==="weak"?0:1;
@@ -3334,15 +3580,26 @@ function initialSeq(ability){
   });
   var missing=[];
   for(var mi=0;mi<QUESTIONS.length;mi++)
-    if(!inSeq[mi]&&(eligible&&challengeN<2||!isChallengeBand(QUESTIONS[mi])))
-      missing.push(mi);
-  missing.sort(function(a,b){return lessonFit(QUESTIONS[b])-lessonFit(QUESTIONS[a]);});
+    if(!inSeq[mi])missing.push(mi);
+  var missingSeenKeys=seenContentKeys(),missingSetKeys={};
+  quiz.seq.forEach(function(x){
+    if(x!=null)addKeys(missingSetKeys,QUESTIONS[x]);});
   var seenOnce={};
   quiz.seq.forEach(function(x,slot){
     if(x==null||seenOnce[x]){
       if(missing.length){
-        var mq=missing.shift();
+        /* 세트 안 내용까지 포함해 등급 0 문항을 최우선으로 고른다 */
+        missing.sort(function(a,b){
+          return candidateTier(QUESTIONS[a],missingSeenKeys,missingSetKeys)-
+              candidateTier(QUESTIONS[b],missingSeenKeys,missingSetKeys)||
+            lessonFit(QUESTIONS[b])-lessonFit(QUESTIONS[a])||a-b;});
+        var pick=0;
+        while(pick<missing.length&&isChallengeBand(QUESTIONS[missing[pick]])&&
+            !(eligible&&challengeN<2))pick++;
+        if(pick>=missing.length)pick=0; /* 빈 칸보다는 도전 문항으로 채운다 */
+        var mq=missing.splice(pick,1)[0];
         setSlot(quiz,slot,mq,classifyReason(QUESTIONS[mq]));
+        addKeys(missingSetKeys,QUESTIONS[mq]);
         if(isChallengeBand(QUESTIONS[mq]))challengeN++;
       }
     }else seenOnce[x]=true;
@@ -3360,17 +3617,19 @@ function initialSeq(ability){
    아직 안 푼 칸만 기초·기본 문제로 바꿔 도전이 나오지 않게 한다 */
 function sanitizeChallengeSlots(seq,slotReason,results,variants,states){
   if(!seq||challengeEligible())return;
-  var used={};
-  seq.forEach(function(x){if(x!=null)used[x]=true;});
-  var repl=QUESTIONS.filter(function(q){
-      return !used[q.qIdx]&&!isChallengeBand(q);})
-    .sort(function(a,b){
-      return rlWeight(b,2,0,false)-rlWeight(a,2,0,false);});
+  var seenKeys=seenContentKeys();
   seq.forEach(function(x,slot){
     if(x==null||!isChallengeBand(QUESTIONS[x]))return;
     if(results&&results[slot])return;       /* 이미 푼 문제는 그대로 둔다 */
-    if(!repl.length)return;
-    var q=repl.shift();
+    /* 도전 문항을 빼면서 이미 푼 문제·같은 지문을 다시 넣지 않도록,
+       반복 교체와 같은 등급 우선 규칙으로 대신할 문항을 고른다 */
+    var used={},setKeys={};
+    seq.forEach(function(y,j){
+      if(y!=null){used[y]=true;
+        if(j!==slot)addKeys(setKeys,QUESTIONS[y]);}});
+    var repl=findFreshReplacement(QUESTIONS[x],used,seenKeys,setKeys,false,0,2);
+    if(!repl||isChallengeBand(repl.q))return;
+    var q=repl.q;
     seq[slot]=q.qIdx;
     if(slotReason)slotReason[slot]=classifyReason(q);
     if(variants)variants[slot]=makeVariant(q,!!(S.rl.byKey[qKey(q)]||{}).seen,null);
@@ -3435,6 +3694,12 @@ function startQuiz(){
     if(S.dayPlan&&S.dayPlan.lesson===S.quiz.lesson)
       sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,
         S.quiz.results,S.dayPlan.variants,null);
+    /* 남은 칸에 이미 푼 문제·같은 지문이 있으면 새 문제로 바꾼다 */
+    repairSeqDuplicates(S.quiz.seq,S.quiz.slotReason,
+      S.quiz.variants,S.quiz.states,S.quiz.results);
+    if(S.dayPlan&&S.dayPlan.lesson===S.quiz.lesson)
+      repairSeqDuplicates(S.dayPlan.seq,S.dayPlan.slotReason,
+        S.dayPlan.variants,null,S.quiz.results);
     S.quiz.advancing=false;
     show("quiz");renderQuestion();saveHistory();
     return;
@@ -3454,6 +3719,8 @@ function startQuiz(){
      신규·약점·강화·복습·도전 다섯 가지로 맞춰 둔다 */
   sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,null,
     S.dayPlan.variants,null);
+  repairSeqDuplicates(S.dayPlan.seq,S.dayPlan.slotReason,
+    S.dayPlan.variants,null,null);
   Object.keys(S.dayPlan.slotReason||{}).forEach(function(slot){
     var qq=QUESTIONS[S.dayPlan.seq[slot]];if(!qq)return;
     S.dayPlan.slotReason[slot]=reasonKindOf(S.dayPlan.slotReason[slot],qq);

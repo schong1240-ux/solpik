@@ -860,17 +860,26 @@ html,body{overflow-x:clip;max-width:100%}
    빨강=목표까지 멀어요, 노랑=조금만 더, 초록=목표 도달 가능 */
 .hero-actions{flex:none;align-self:flex-start;display:flex;align-items:center}
 .goal-signal{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:1px}
-.signal-lights{flex:none;display:flex;align-items:center;gap:4px;
-  background:rgba(255,255,255,.20);border-radius:999px;padding:5px 7px}
+.signal-lights{flex:none;display:flex;align-items:center;gap:5px}
 .signal-lights i{width:11px;height:11px;border-radius:50%;opacity:.35}
 .signal-lights i.r{background:#ff4b4b}.signal-lights i.y{background:#ffc800}
 .signal-lights i.g{background:#3ecf5a}
 .signal-lights i.on{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
-.goal-signal .gs-score{font-size:12.5px;font-weight:900;color:#fff;line-height:1.15;
-  white-space:nowrap;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px}
-.goal-signal.red .gs-score{background:rgba(255,75,75,.38)}
-.goal-signal.yellow .gs-score{background:rgba(255,200,0,.38)}
-.goal-signal.green .gs-score{background:rgba(62,207,90,.38)}
+/* 점수가 먼저 크고 강하게, '가능'은 뒤에 조그맣게. 바탕은 없이
+   점수 색만 켜진 신호등 색을 따른다: 초록이면 초록,
+   성취가 안 되면 노랑·빨강으로 강하게 (보라 바탕 위라 밝은 색으로) */
+.goal-signal .gs-score{display:flex;align-items:baseline;justify-content:center;gap:3px;
+  white-space:nowrap;line-height:1}
+.goal-signal .gs-label{font-size:11px;font-weight:900;line-height:1;color:rgba(255,255,255,.75)}
+.goal-signal .gs-num{font-family:"Jua","Noto Sans KR",sans-serif;font-size:28px;
+  line-height:1;color:rgba(255,255,255,.75)}
+.goal-signal .gs-num small{font-size:15px;margin-left:1px}
+.goal-signal.green .gs-label{color:#2ee66b}
+.goal-signal.green .gs-num{color:#2ee66b}
+.goal-signal.yellow .gs-label{color:#ffc800}
+.goal-signal.yellow .gs-num{color:#ffc800}
+.goal-signal.red .gs-label{color:#ff5757}
+.goal-signal.red .gs-num{color:#ff5757}
 /* 상단 오른쪽에 설정 아이콘이 붙어 좁아지므로, 좁은 화면에서는
    프로필·언어·수치를 조금씩 줄여 가운데 언어 선택과 겹치지 않게 한다 */
 @media(max-width:520px){
@@ -938,7 +947,7 @@ html,body{overflow-x:clip;max-width:100%}
         <div class="hero-actions">
           <div class="goal-signal" id="goal-signal" role="img" aria-label="3급 목표 성취 가능성">
             <div class="signal-lights" aria-hidden="true"><i class="r" id="light-r"></i><i class="y" id="light-y"></i><i class="g" id="light-g"></i></div>
-            <div class="gs-score" id="gs-scores">가능 —점</div>
+            <div class="gs-score" id="gs-scores"><span class="gs-num" id="gs-num">—<small>점</small></span><span class="gs-label" id="gs-label">가능</span></div>
           </div>
         </div>
       </div>
@@ -2069,6 +2078,29 @@ function estimatedScore(level,acc){
   var L=LEVELS[level];
   return Math.round(L.max*(0.28+0.64*acc/100));
 }
+/* 가능 점수 표시: 점수를 먼저 크게, '가능'은 뒤에 조그맣게 보여준다.
+   언어별 문구("가능 {e}점" 등)를 점수 자리에서 갈라 앞부분을 뒤 라벨로,
+   뒷부분(점·分 등)을 점수 뒤 작은 단위로 쓴다 */
+function setGsScore(est){
+  var tpl=goalLabel(est==null?"possibleNone":"possible");
+  var label,suffix;
+  if(tpl.indexOf("{e}")>=0){
+    var parts=tpl.split("{e}");
+    label=parts[0].trim();suffix=(parts[1]||"").trim();
+  }else{
+    var dash=tpl.indexOf("—");
+    label=(dash>=0?tpl.slice(0,dash):tpl).trim();
+    suffix=dash>=0?tpl.slice(dash+1).trim():"";
+  }
+  $("#gs-label").textContent=label;
+  var num=$("#gs-num");
+  num.textContent=est==null?"—":String(est);
+  if(suffix){
+    var small=document.createElement("small");
+    small.textContent=suffix;
+    num.appendChild(small);
+  }
+}
 /* 목표 성취 가능성 신호등: 달성률(예상÷목표) 100% 이상 초록,
    85% 이상 노랑, 그 아래 빨강. 아직 리포트가 없으면 불이 꺼져 있다 */
 function renderGoalSignal(){
@@ -2080,11 +2112,11 @@ function renderGoalSignal(){
     var rate=Math.round(est/L.goal*100);
     state=rate>=100?"green":rate>=85?"yellow":"red";
     verdict=goalLabel(state);
-    $("#gs-scores").textContent=goalLabel("possible",{e:est});
+    setGsScore(est);
     detail=goalLabel("goalEst",{g:L.goal,e:est})+" · "+
       goalLabel("rate")+" "+rate+"%";
   }else{
-    $("#gs-scores").textContent=goalLabel("possibleNone");
+    setGsScore(null);
   }
   box.className="goal-signal"+(state?" "+state:"");
   $("#light-r").classList.toggle("on",state==="red");

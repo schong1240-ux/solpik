@@ -917,8 +917,9 @@ html,body{overflow-x:clip;max-width:100%}
    유형 이름이 길면 그쪽만 줄여 이유 배지가 밀려나지 않게 한다 */
 .q-type{align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 .q-type .q-type-pill{min-width:0;overflow:hidden;white-space:nowrap;padding:4px 11px;gap:7px}
-/* 앞부분(듣기 13번 유형)은 원래 색 그대로, 뒤 유형명만 농도를 낮춰 흐리게 */
-.q-type-no{flex:none;color:#8b3fd9}
+/* 앞부분(듣기 13번 유형)은 원래 색 그대로, 뒤 유형명만 농도를 낮춰 흐리게.
+   피드백 숙련도 앞 유형 글자(.fm-type)도 이 앞부분과 같은 보라색 */
+.q-type-no,.fm-type{flex:none;color:#8b3fd9}
 .q-type-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(139,63,217,.55)}
 .q-type .pill{min-height:29px;align-items:center}
 .q-reason{flex:none;margin-left:auto;white-space:nowrap;cursor:pointer;
@@ -3633,7 +3634,8 @@ function showFeedback(q,ok){
   $("#fb-title").textContent=st.fbTitle;
   /* mastery of this type, shown first whether right or wrong */
   var mastery=Math.round(rlRec(q).mastery*100);
-  $("#fm-label").textContent=typeNoLabel(q)+" · "+masteryLabel();
+  /* 유형 글자만 문제 화면 앞부분과 같은 보라색, 숙련도는 그대로 */
+  $("#fm-label").innerHTML='<span class="fm-type">'+typeNoLabel(q)+'</span> · '+masteryLabel();
   $("#fm-pct").textContent=mastery+"%";
   $("#fb-mastery").hidden=false;
   var fmFill=$("#fm-fill");fmFill.style.width="0";

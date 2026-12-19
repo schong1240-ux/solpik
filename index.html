@@ -3976,6 +3976,7 @@ function renderQuestion(){
   });
   var lb=$("#btn-listen");
   if(lb)lb.addEventListener("click",function(){speak(q,lb)});
+  if(q.listen)prepareListen(q); /* 누르기 전에 문장과 엔진을 미리 준비해 둔다 */
   /* restore this position's saved answer when navigating back to it */
   var st=S.quiz.states[S.quiz.i];
   if(st){
@@ -4037,52 +4038,108 @@ function updateCombo(){
     $("#combo-text").textContent=t(n>=7?"comboLine7":n>=5?"comboLine5":n>=3?"comboLine3":"comboLine2",{n:n});
   }else c.classList.remove("on");
 }
-/* TTS 순서: 1) 휴대폰(기기) 한국어 음성  2) 없거나 재생이 안 되면 크롬(온라인) 한국어 음성 */
+/* TTS 순서: 1) 휴대폰(기기) 한국어 음성  2) 없거나 재생이 안 되면 크롬(온라인) 한국어 음성
+   듣기 버튼을 누른 뒤 기다리지 않도록 음성 목록·읽을 문장·엔진 예열을 미리 해 둔다 */
 var speakSeq=0;
-if("speechSynthesis" in window){
+var ttsDevice=[],ttsOnline=[],ttsVoicesReady=false;
+var preparedListen=null; /* {q,set} 다음 재생용으로 미리 만들어 둔 문장들 */
+var ttsInteracted=false,ttsWarmAt=0,ttsPrimeUntil=0;
+function refreshVoices(){
+  if(!("speechSynthesis" in window))return;
+  var all=[];
+  try{all=speechSynthesis.getVoices()||[];}catch(e){}
+  if(!all.length)return;
+  var ko=all.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("ko")===0});
+  ttsDevice=ko.filter(function(v){return v.localService;});
+  ttsOnline=ko.filter(function(v){return !v.localService;});
+  ttsOnline.sort(function(a,b){return (/google/i.test(b.name)?1:0)-(/google/i.test(a.name)?1:0);});
+  ttsVoicesReady=true;
+  /* 음성 목록이 뒤늦게 오면 미리 만든 문장에 목소리를 다시 입힌다 */
+  if(preparedListen)prepareListen(preparedListen.q);
+}
+function buildUtterances(q,pool){
+  return q.listen.map(function(line,idx){
+    var u=new SpeechSynthesisUtterance(line[1]);
+    u.lang="ko-KR";u.rate=0.88;u.pitch=line[2];
+    if(pool.length)u.voice=pool[idx%pool.length];
+    return u;
+  });
+}
+function prepareListen(q){
+  if(!("speechSynthesis" in window)||!q||!q.listen)return;
+  preparedListen={q:q,set:buildUtterances(q,ttsDevice.length?ttsDevice:ttsOnline)};
+  warmTTS();
+}
+/* 무음 문장 하나로 엔진을 미리 깨워 둔다. 첫 재생의 시동 지연이
+   버튼을 누른 뒤로 밀리지 않게 하는 것이 목적이라 소리는 나지 않는다 */
+function warmTTS(){
+  if(!("speechSynthesis" in window)||!ttsInteracted)return;
+  var now=Date.now();
+  if(now-ttsWarmAt<45000)return;
+  if(speechSynthesis.speaking||speechSynthesis.pending)return;
+  ttsWarmAt=now;ttsPrimeUntil=now+1500;
   try{
-    speechSynthesis.getVoices();
-    if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",function(){speechSynthesis.getVoices();});
-  }catch(e){}
+    var u=new SpeechSynthesisUtterance("아");
+    u.lang="ko-KR";u.volume=0;u.rate=2;
+    if(ttsDevice.length)u.voice=ttsDevice[0];
+    else if(ttsOnline.length)u.voice=ttsOnline[0];
+    u.onend=u.onerror=function(){ttsPrimeUntil=0;};
+    speechSynthesis.speak(u);
+  }catch(e){ttsPrimeUntil=0;}
+}
+if("speechSynthesis" in window){
+  refreshVoices();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",refreshVoices);
+  /* 첫 터치 때 음성 목록을 챙기고 엔진을 깨워 둔다 */
+  document.addEventListener("pointerdown",function(){
+    ttsInteracted=true;
+    refreshVoices();
+    warmTTS();
+  },{once:true});
 }
 function speak(q,btn){
   if(!("speechSynthesis" in window)){toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
   var my=++speakSeq;
-  speechSynthesis.cancel();
+  ttsInteracted=true;ttsWarmAt=Date.now();
+  /* 재생 중일 때만 끊는다. 쉬고 있는 엔진에 cancel()을 걸면 다음 말이 늦게 나온다 */
+  var wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
+  if(wasBusy||Date.now()<ttsPrimeUntil)speechSynthesis.cancel();
+  ttsPrimeUntil=0;
+  try{speechSynthesis.resume();}catch(e){}
   if(btn)btn.classList.add("playing");
   function done(){if(my===speakSeq&&btn)btn.classList.remove("playing");}
   function attempt(useOnline){
     if(my!==speakSeq)return;
-    var all=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("ko")===0});
-    var device=all.filter(function(v){return v.localService;});
-    var online=all.filter(function(v){return !v.localService;});
-    online.sort(function(a,b){return (/google/i.test(b.name)?1:0)-(/google/i.test(a.name)?1:0);});
-    var pool=useOnline?online:(device.length?device:online);
-    var onDevice=!useOnline&&device.length>0;
-    if(useOnline&&!online.length){done();toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
+    var pool=useOnline?ttsOnline:(ttsDevice.length?ttsDevice:ttsOnline);
+    var onDevice=!useOnline&&ttsDevice.length>0;
+    if(useOnline&&!ttsOnline.length){done();toast("이 기기에서는 음성 재생을 지원하지 않아요.");return;}
     var started=false,failed=false;
     function fallback(){
       if(my!==speakSeq||failed)return;
       failed=true;
-      if(onDevice&&online.length){
+      if(onDevice&&ttsOnline.length){
         speechSynthesis.cancel();
         setTimeout(function(){attempt(true);},80);
       }else{
         done();toast("음성을 재생하지 못했어요. 다시 눌러 주세요.");
       }
     }
-    q.listen.forEach(function(line,idx){
-      var u=new SpeechSynthesisUtterance(line[1]);
-      u.lang="ko-KR";u.rate=0.88;u.pitch=line[2];
-      if(pool.length)u.voice=pool[idx%pool.length];
+    var set;
+    if(!useOnline&&preparedListen&&preparedListen.q===q){
+      set=preparedListen.set;
+      preparedListen=null;
+    }else set=buildUtterances(q,pool);
+    set.forEach(function(u,idx){
       u.onstart=function(){started=true;};
-      if(idx===q.listen.length-1)u.onend=function(){done();};
+      if(idx===set.length-1)u.onend=function(){done();};
       u.onerror=function(ev){
         if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;
         fallback();
       };
       speechSynthesis.speak(u);
     });
+    /* 다시 누를 때도 바로 나오도록 다음 문장 세트를 곧장 미리 만들어 둔다 */
+    if(!useOnline)prepareListen(q);
     /* 기기 음성이 끝내 시작되지 않으면 크롬 음성으로 넘어간다 */
     setTimeout(function(){
       if(my!==speakSeq||started||failed)return;
@@ -4090,15 +4147,12 @@ function speak(q,btn){
     },2500);
     setTimeout(done,12000);
   }
-  if(speechSynthesis.getVoices().length){
-    attempt(false);
-  }else{
-    /* 음성 목록이 아직 안 왔으면 잠깐 기다렸다가 기기 음성부터 고른다 */
-    var waited=false;
-    function go(){if(waited)return;waited=true;attempt(false);}
-    if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",go,{once:true});
-    setTimeout(go,700);
-  }
+  /* 음성 목록이 아직 안 왔어도 기다리지 않는다. lang만으로 바로 읽는다 */
+  if(!ttsVoicesReady)refreshVoices();
+  if(wasBusy&&!/iP(hone|ad|od)/.test(navigator.userAgent)){
+    /* 끊자마자 바로 말하면 첫 문장이 씹히는 기기가 있어 아주 잠깐만 쉰다 */
+    setTimeout(function(){attempt(false);},60);
+  }else attempt(false);
 }
 /* 채점: 확인 버튼과 시간 초과가 같은 길을 쓴다. 시간이 다 지나면
    답을 골라 뒀어도 틀린 것으로 처리해 틀렸을 때 액션이 그대로 나온다 */
@@ -4287,6 +4341,7 @@ function openReportQuestion(pos,r){
   $("#sheet-title").textContent=lab("title").split("{n}").join(pos+1);
   var lb=$("#rq-listen");
   if(lb)lb.addEventListener("click",function(){speak(q,lb)});
+  if(q.listen)prepareListen(q);
 }
 function renderLessonResult(rep,isReplay){
   var acc=rep.acc,stars=rep.stars;

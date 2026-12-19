@@ -857,7 +857,7 @@ html,body{overflow-x:clip;max-width:100%}
 .top-settings svg{width:20px;height:20px;flex:none}
 .top-settings:active{transform:scale(.94)}
 /* 설정 버튼이 있던 히어로 오른쪽 자리: 원래 모양의 작은 신호등
-   (검은 알약 틀 안에 빨강·노랑·초록 불), 그 밑에 달성률 퍼센티지만
+   (검은 알약 틀 안에 빨강·노랑·초록 불), 그 밑에 달성 가능성 퍼센티지만
    두 줄로 보여준다. 점수·'가능' 같은 다른 표시는 두지 않는다 */
 .hero-actions{flex:none;align-self:flex-start;display:flex;align-items:center}
 .goal-signal{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:1px}
@@ -869,7 +869,7 @@ html,body{overflow-x:clip;max-width:100%}
 .signal-lights i.on{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 /* 퍼센티지는 켜진 신호등 색으로 크고 강하게: 초록이면 초록,
    성취가 안 되면 노랑·빨강으로 (보라 바탕 위라 밝은 색으로).
-   위 줄의 '달성률'은 조그맣게 */
+   위 줄의 '달성 가능성'은 조그맣게 */
 .goal-signal .gs-rate{display:flex;flex-direction:column;align-items:center;gap:2px;
   white-space:nowrap;line-height:1}
 .goal-signal .gs-label{font-size:11px;font-weight:900;line-height:1;color:rgba(255,255,255,.8)}
@@ -946,7 +946,7 @@ html,body{overflow-x:clip;max-width:100%}
         <div class="hero-actions">
           <div class="goal-signal" id="goal-signal" role="img" aria-label="3급 목표 성취 가능성">
             <div class="signal-lights" aria-hidden="true"><i class="r" id="light-r"></i><i class="y" id="light-y"></i><i class="g" id="light-g"></i></div>
-            <div class="gs-rate"><span class="gs-label" id="gs-label">달성률</span><span class="gs-num" id="gs-num">—<small>%</small></span></div>
+            <div class="gs-rate"><span class="gs-label" id="gs-label">달성 가능성</span><span class="gs-num" id="gs-num">—<small>%</small></span></div>
           </div>
         </div>
       </div>
@@ -1554,14 +1554,14 @@ Object.keys(I18N_RL).forEach(function(lang){
 });
 /* 설정 버튼·상단 프로필·목표 성취 가능성(신호등) 문구 */
 var GOAL_LABELS={
-ko:{settings:"설정",guest:"게스트",learner:"SolPIK 학습자",chance:"{n}급 목표 성취 가능성",goalEst:"목표 {g}점 · 예상 {e}점",goalNone:"목표 {g}점 · 예상 —점",possible:"가능 {e}점",possibleNone:"가능 —점",rate:"달성률",green:"목표 도달 가능해요",yellow:"조금만 더 올리면 닿아요",red:"목표까지 더 채워야 해요",none:"10문항을 풀면 예상 점수가 나와요"},
-en:{settings:"Settings",guest:"Guest",learner:"SolPIK learner",chance:"Level {n} goal outlook",goalEst:"Goal {g} · Est. {e}",goalNone:"Goal {g} · Est. —",possible:"Est. {e}",possibleNone:"Est. —",rate:"Progress",green:"On track to reach your goal",yellow:"Almost there — a little more",red:"More practice needed for your goal",none:"Solve 10 questions to see your estimate"},
-zh:{settings:"设置",guest:"访客",learner:"SolPIK 学员",chance:"{n}级目标达成可能性",goalEst:"目标 {g}分 · 预计 {e}分",goalNone:"目标 {g}分 · 预计 —分",possible:"预计 {e}分",possibleNone:"预计 —分",rate:"达成率",green:"可以达到目标",yellow:"再提高一点就到了",red:"离目标还需要练习",none:"做完10题后显示预计分数"},
-ja:{settings:"設定",guest:"ゲスト",learner:"SolPIK 学習者",chance:"{n}級 目標達成の可能性",goalEst:"目標 {g}点 · 予想 {e}点",goalNone:"目標 {g}点 · 予想 —点",possible:"予想 {e}点",possibleNone:"予想 —点",rate:"達成率",green:"目標に届きそうです",yellow:"あと少しで届きます",red:"目標までもっと練習が必要です",none:"10問解くと予想点が出ます"},
-vi:{settings:"Cài đặt",guest:"Khách",learner:"Học viên SolPIK",chance:"Khả năng đạt cấp {n}",goalEst:"Mục tiêu {g} · Dự kiến {e}",goalNone:"Mục tiêu {g} · Dự kiến —",possible:"Dự kiến {e}",possibleNone:"Dự kiến —",rate:"Mức đạt",green:"Có thể đạt mục tiêu",yellow:"Chỉ cần thêm một chút nữa",red:"Cần luyện thêm để đạt mục tiêu",none:"Làm 10 câu để xem điểm dự kiến"},
-th:{settings:"ตั้งค่า",guest:"ผู้เยี่ยมชม",learner:"ผู้เรียน SolPIK",chance:"โอกาสบรรลุระดับ {n}",goalEst:"เป้าหมาย {g} · คาดว่า {e}",goalNone:"เป้าหมาย {g} · คาดว่า —",possible:"คาดว่า {e}",possibleNone:"คาดว่า —",rate:"อัตราบรรลุ",green:"บรรลุเป้าหมายได้",yellow:"อีกนิดเดียวก็ถึง",red:"ต้องฝึกเพิ่มเพื่อถึงเป้าหมาย",none:"ทำ 10 ข้อเพื่อดูคะแนนคาดการณ์"},
-mn:{settings:"Тохиргоо",guest:"Зочин",learner:"SolPIK суралцагч",chance:"{n}-р түвшний зорилгод хүрэх боломж",goalEst:"Зорилго {g} · Таамаг {e}",goalNone:"Зорилго {g} · Таамаг —",possible:"Таамаг {e}",possibleNone:"Таамаг —",rate:"Биелэлт",green:"Зорилгод хүрэх боломжтой",yellow:"Бага зэрэг нэмбэл хүрнэ",red:"Зорилгод хүрэхийн тулд илүү дасгал хэрэгтэй",none:"10 асуулт бодвол таамаг оноо гарна"},
-fr:{settings:"Réglages",guest:"Invité",learner:"Apprenant SolPIK",chance:"Chances d'atteindre le niveau {n}",goalEst:"Objectif {g} · Estimé {e}",goalNone:"Objectif {g} · Estimé —",possible:"Estimé {e}",possibleNone:"Estimé —",rate:"Progression",green:"Objectif à portée",yellow:"Presque — encore un petit effort",red:"Plus d'entraînement pour l'objectif",none:"Faites 10 questions pour voir l'estimation"}};
+ko:{settings:"설정",guest:"게스트",learner:"SolPIK 학습자",chance:"{n}급 목표 성취 가능성",goalEst:"목표 {g}점 · 예상 {e}점",goalNone:"목표 {g}점 · 예상 —점",possible:"가능 {e}점",possibleNone:"가능 —점",rate:"달성 가능성",green:"목표 도달 가능해요",yellow:"조금만 더 올리면 닿아요",red:"목표까지 더 채워야 해요",none:"10문항을 풀면 예상 점수가 나와요"},
+en:{settings:"Settings",guest:"Guest",learner:"SolPIK learner",chance:"Level {n} goal outlook",goalEst:"Goal {g} · Est. {e}",goalNone:"Goal {g} · Est. —",possible:"Est. {e}",possibleNone:"Est. —",rate:"Chance",green:"On track to reach your goal",yellow:"Almost there — a little more",red:"More practice needed for your goal",none:"Solve 10 questions to see your estimate"},
+zh:{settings:"设置",guest:"访客",learner:"SolPIK 学员",chance:"{n}级目标达成可能性",goalEst:"目标 {g}分 · 预计 {e}分",goalNone:"目标 {g}分 · 预计 —分",possible:"预计 {e}分",possibleNone:"预计 —分",rate:"达成可能性",green:"可以达到目标",yellow:"再提高一点就到了",red:"离目标还需要练习",none:"做完10题后显示预计分数"},
+ja:{settings:"設定",guest:"ゲスト",learner:"SolPIK 学習者",chance:"{n}級 目標達成の可能性",goalEst:"目標 {g}点 · 予想 {e}点",goalNone:"目標 {g}点 · 予想 —点",possible:"予想 {e}点",possibleNone:"予想 —点",rate:"達成可能性",green:"目標に届きそうです",yellow:"あと少しで届きます",red:"目標までもっと練習が必要です",none:"10問解くと予想点が出ます"},
+vi:{settings:"Cài đặt",guest:"Khách",learner:"Học viên SolPIK",chance:"Khả năng đạt cấp {n}",goalEst:"Mục tiêu {g} · Dự kiến {e}",goalNone:"Mục tiêu {g} · Dự kiến —",possible:"Dự kiến {e}",possibleNone:"Dự kiến —",rate:"Khả năng đạt",green:"Có thể đạt mục tiêu",yellow:"Chỉ cần thêm một chút nữa",red:"Cần luyện thêm để đạt mục tiêu",none:"Làm 10 câu để xem điểm dự kiến"},
+th:{settings:"ตั้งค่า",guest:"ผู้เยี่ยมชม",learner:"ผู้เรียน SolPIK",chance:"โอกาสบรรลุระดับ {n}",goalEst:"เป้าหมาย {g} · คาดว่า {e}",goalNone:"เป้าหมาย {g} · คาดว่า —",possible:"คาดว่า {e}",possibleNone:"คาดว่า —",rate:"โอกาสบรรลุ",green:"บรรลุเป้าหมายได้",yellow:"อีกนิดเดียวก็ถึง",red:"ต้องฝึกเพิ่มเพื่อถึงเป้าหมาย",none:"ทำ 10 ข้อเพื่อดูคะแนนคาดการณ์"},
+mn:{settings:"Тохиргоо",guest:"Зочин",learner:"SolPIK суралцагч",chance:"{n}-р түвшний зорилгод хүрэх боломж",goalEst:"Зорилго {g} · Таамаг {e}",goalNone:"Зорилго {g} · Таамаг —",possible:"Таамаг {e}",possibleNone:"Таамаг —",rate:"Хүрэх боломж",green:"Зорилгод хүрэх боломжтой",yellow:"Бага зэрэг нэмбэл хүрнэ",red:"Зорилгод хүрэхийн тулд илүү дасгал хэрэгтэй",none:"10 асуулт бодвол таамаг оноо гарна"},
+fr:{settings:"Réglages",guest:"Invité",learner:"Apprenant SolPIK",chance:"Chances d'atteindre le niveau {n}",goalEst:"Objectif {g} · Estimé {e}",goalNone:"Objectif {g} · Estimé —",possible:"Estimé {e}",possibleNone:"Estimé —",rate:"Chances",green:"Objectif à portée",yellow:"Presque — encore un petit effort",red:"Plus d'entraînement pour l'objectif",none:"Faites 10 questions pour voir l'estimation"}};
 Object.keys(GOAL_LABELS).forEach(function(lang){
   if(I18N[lang])I18N[lang].settings=GOAL_LABELS[lang].settings;
 });
@@ -2077,8 +2077,8 @@ function estimatedScore(level,acc){
   var L=LEVELS[level];
   return Math.round(L.max*(0.28+0.64*acc/100));
 }
-/* 신호등 밑 표시: 달성률 퍼센티지만 두 줄로 보여준다.
-   위 줄은 '달성률', 아래 줄은 퍼센티지를 크게 */
+/* 신호등 밑 표시: 달성 가능성 퍼센티지만 두 줄로 보여준다.
+   위 줄은 '달성 가능성', 아래 줄은 퍼센티지를 크게 */
 function setGsRate(rate){
   $("#gs-label").textContent=goalLabel("rate");
   var num=$("#gs-num");
@@ -2087,7 +2087,7 @@ function setGsRate(rate){
   small.textContent="%";
   num.appendChild(small);
 }
-/* 목표 성취 가능성 신호등: 달성률(예상÷목표) 100% 이상 초록,
+/* 목표 성취 가능성 신호등: 달성 가능성(예상÷목표) 100% 이상 초록,
    85% 이상 노랑, 그 아래 빨강. 아직 리포트가 없으면 불이 꺼져 있다 */
 function renderGoalSignal(){
   var L=LEVELS[S.level],r=S.lastResult;

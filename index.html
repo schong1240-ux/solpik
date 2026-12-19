@@ -916,10 +916,10 @@ html,body{overflow-x:clip;max-width:100%}
 /* 출제 이유: 유형 표시와 같은 줄, 같은 높이로 맨 오른쪽에 둔다.
    유형 이름이 길면 그쪽만 줄여 이유 배지가 밀려나지 않게 한다 */
 .q-type{align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
-.q-type .q-type-pill{min-width:0;overflow:hidden;white-space:nowrap;padding:3px 11px 3px 3px;gap:8px}
-/* 앞부분(듣기 13번 유형)은 농도를 강하게, 뒤 유형명은 기존 색 그대로 */
-.q-type-no{flex:none;background:#7e3ff2;color:#fff;border-radius:999px;padding:3px 10px;line-height:1.35}
-.q-type-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8b3fd9}
+.q-type .q-type-pill{min-width:0;overflow:hidden;white-space:nowrap;padding:4px 11px;gap:7px}
+/* 앞부분(듣기 13번 유형)은 원래 색 그대로, 뒤 유형명만 농도를 낮춰 흐리게 */
+.q-type-no{flex:none;color:#8b3fd9}
+.q-type-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(139,63,217,.55)}
 .q-type .pill{min-height:29px;align-items:center}
 .q-reason{flex:none;margin-left:auto;white-space:nowrap;cursor:pointer;
   font-family:inherit;border:none}

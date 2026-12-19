@@ -836,15 +836,69 @@ html,body{overflow-x:clip;max-width:100%}
 .q-timer.done{animation:none}
 .q-timer.stopped{opacity:.55;animation:none}
 @keyframes timerpulse{to{transform:scale(1.1)}}
+/* 상단 왼쪽: 로고 대신 로그인 아이디와 그 캐릭터를 보여주는 프로필.
+   눌러서 홈으로 가는 기능은 없다 (홈은 아래 메뉴로 간다) */
+.profile-chip{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0;max-width:132px}
+.profile-avatar{flex:none;width:38px;height:38px;border-radius:50%;background:#fff3c4;
+  border:2px solid #ffd66e;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.profile-avatar img{width:32px;height:34px;object-fit:contain}
+.profile-id{min-width:0;line-height:1.15}
+.profile-id b{display:block;font-size:14.5px;font-weight:900;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-id small{display:block;font-size:10.5px;font-weight:900;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.profile-chip{max-width:118px;gap:6px}
+  .profile-avatar{width:34px;height:34px}.profile-avatar img{width:29px;height:31px}
+  .profile-id b{font-size:13.5px}}
+/* 히어로 오른쪽 설정 버튼: 급수는 여기서 바로 바뀌지 않고
+   설정 안에서 바꾼다 */
+.hero-actions{flex:none;align-self:flex-start;display:flex;align-items:center;gap:6px}
+.hero-actions .hero-level{display:flex;align-items:center;gap:5px}
+.hero-actions .hero-level svg{width:16px;height:16px;flex:none}
+/* 목표 성취 가능성: 급수 설정이 있던 히어로 자리 아래에 신호등으로.
+   빨강=목표까지 멀어요, 노랑=조금만 더, 초록=목표 도달 가능 */
+.goal-signal{position:relative;z-index:1;display:flex;align-items:center;gap:11px;
+  background:#fff;border-radius:15px;padding:9px 13px;margin-top:11px}
+.signal-lights{flex:none;display:flex;align-items:center;gap:5px;background:#332b45;
+  border-radius:999px;padding:7px 9px}
+.signal-lights i{width:15px;height:15px;border-radius:50%;opacity:.22}
+.signal-lights i.r{background:#ff4b4b}.signal-lights i.y{background:#ffc800}
+.signal-lights i.g{background:#3ecf5a}
+.signal-lights i.on{opacity:1;box-shadow:0 0 0 2.5px rgba(255,255,255,.85)}
+.goal-signal .gs-text{flex:1;min-width:0;line-height:1.3}
+.goal-signal .gs-text b{display:block;font-size:13.5px;font-weight:900;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-signal .gs-text span{display:block;font-size:12.5px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-signal .gs-rate{flex:none;text-align:right;line-height:1.15}
+.goal-signal .gs-rate small{display:block;font-size:10.5px;font-weight:900;color:var(--muted)}
+.goal-signal .gs-rate b{font-family:"Jua","Noto Sans KR",sans-serif;font-size:23px;color:var(--muted)}
+.goal-signal.red .gs-rate b{color:var(--red-d)}
+.goal-signal.yellow .gs-rate b{color:#b88600}
+.goal-signal.green .gs-rate b{color:#1e9e42}
+/* 설정 시트: 아이디·캐릭터·목표 급수 */
+.set-label{display:block;font-family:"Jua","Noto Sans KR",sans-serif;font-size:16px;
+  margin:16px 0 8px;color:var(--ink)}
+.set-label:first-child{margin-top:0}
+.id-input{width:100%;box-sizing:border-box;font-family:inherit;font-weight:700;font-size:15px;
+  color:var(--ink);background:#f6f2ff;border:2px solid var(--line);border-radius:13px;
+  padding:11px 14px;outline:none;min-height:48px}
+.id-input:focus{border-color:var(--green);background:#fff}
+.char-row{display:flex;gap:8px;flex-wrap:wrap}
+.char-pick{width:52px;height:52px;border-radius:50%;background:#f6f2ff;
+  border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0}
+.char-pick img{width:40px;height:42px;object-fit:contain;pointer-events:none}
+.char-pick.sel{border-color:var(--green);background:var(--green-bg)}
+.char-pick:active{transform:scale(.94)}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <button type="button" class="logo" id="logo-home" aria-label="홈으로 가기">
-      <img data-img="piki-yellow" alt="">
-      <b>SolPIK</b>
-    </button>
+    <div class="profile-chip" id="profile-chip">
+      <span class="profile-avatar"><img id="profile-char" data-img="piki-yellow" alt=""></span>
+      <span class="profile-id"><b id="profile-name">게스트</b><small id="profile-sub">SolPIK 학습자</small></span>
+    </div>
     <label class="lang-wrap" aria-label="언어 선택 / Language">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
       <select id="lang-select" aria-label="언어 선택 / Language">
@@ -868,7 +922,14 @@ html,body{overflow-x:clip;max-width:100%}
           <span id="piki-say">오늘 10문항, 시작하자!</span>
           <small id="unit-sub">기본 1~20번 · 도전 21~30번</small>
         </div>
-        <button class="hero-level" data-open-sheet="level" data-i18n="levelSet">급수 설정</button>
+        <div class="hero-actions">
+          <button class="hero-level" data-open-sheet="level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.7.86 1.24 1.55 1.51.6.23 1.3.1 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.27.69.81 1.31 1.51 1.55H21a2 2 0 1 1 0 4h-.09c-.7.24-1.24.86-1.51 1.55z"/></svg><span data-i18n="settings">설정</span></button>
+        </div>
+      </div>
+      <div class="goal-signal" id="goal-signal" role="img" aria-label="3급 목표 성취 가능성">
+        <div class="signal-lights" aria-hidden="true"><i class="r" id="light-r"></i><i class="y" id="light-y"></i><i class="g" id="light-g"></i></div>
+        <div class="gs-text"><b id="gs-title">3급 목표 성취 가능성</b><span id="gs-scores">목표 120점 · 예상 —점</span></div>
+        <div class="gs-rate"><small id="gs-rate-label">달성률</small><b id="gs-rate">—</b></div>
       </div>
       <div class="today-panel">
         <div class="row">
@@ -1032,7 +1093,19 @@ html,body{overflow-x:clip;max-width:100%}
     </div>
     <div class="sheet-body">
 
-      <section class="sheet-page" data-page="level" data-title="목표 급수 설정">
+      <section class="sheet-page" data-page="level" data-title="설정">
+        <label class="set-label" for="profile-name-input">로그인 아이디</label>
+        <input class="id-input" id="profile-name-input" type="text" maxlength="16"
+               placeholder="아이디를 입력하세요" autocomplete="username">
+        <span class="set-label">내 캐릭터</span>
+        <div class="char-row" id="char-row" role="group" aria-label="캐릭터 선택">
+          <button type="button" class="char-pick" data-char="piki-yellow" aria-label="피키"><img data-img="piki-yellow" alt=""></button>
+          <button type="button" class="char-pick" data-char="piki-red" aria-label="빨강이"><img data-img="piki-red" alt=""></button>
+          <button type="button" class="char-pick" data-char="piki-orange" aria-label="주황이"><img data-img="piki-orange" alt=""></button>
+          <button type="button" class="char-pick" data-char="piki-green" aria-label="초록이"><img data-img="piki-green" alt=""></button>
+          <button type="button" class="char-pick" data-char="piki-blue" aria-label="파랑이"><img data-img="piki-blue" alt=""></button>
+        </div>
+        <span class="set-label">목표 급수</span>
         <p class="sub">목표를 고르면 기본 구간과 도전 구간이 자동으로 맞춰져요. 쏠픽은 3~4급 취득에 최적화되어 있어요.</p>
         <div class="chiprow" id="level-chips" role="group" aria-label="목표 급수 선택"></div>
         <div style="margin-top:10px">
@@ -1460,6 +1533,24 @@ fr:{typeNo:"Type {area} n° {n}",rlRetryIn:"Tu as manqué {type} : il revient da
 Object.keys(I18N_RL).forEach(function(lang){
   Object.keys(I18N_RL[lang]).forEach(function(k){I18N[lang][k]=I18N_RL[lang][k];});
 });
+/* 설정 버튼·상단 프로필·목표 성취 가능성(신호등) 문구 */
+var GOAL_LABELS={
+ko:{settings:"설정",guest:"게스트",learner:"SolPIK 학습자",chance:"{n}급 목표 성취 가능성",goalEst:"목표 {g}점 · 예상 {e}점",goalNone:"목표 {g}점 · 예상 —점",rate:"달성률",green:"목표 도달 가능해요",yellow:"조금만 더 올리면 닿아요",red:"목표까지 더 채워야 해요",none:"10문항을 풀면 예상 점수가 나와요"},
+en:{settings:"Settings",guest:"Guest",learner:"SolPIK learner",chance:"Level {n} goal outlook",goalEst:"Goal {g} · Est. {e}",goalNone:"Goal {g} · Est. —",rate:"Progress",green:"On track to reach your goal",yellow:"Almost there — a little more",red:"More practice needed for your goal",none:"Solve 10 questions to see your estimate"},
+zh:{settings:"设置",guest:"访客",learner:"SolPIK 学员",chance:"{n}级目标达成可能性",goalEst:"目标 {g}分 · 预计 {e}分",goalNone:"目标 {g}分 · 预计 —分",rate:"达成率",green:"可以达到目标",yellow:"再提高一点就到了",red:"离目标还需要练习",none:"做完10题后显示预计分数"},
+ja:{settings:"設定",guest:"ゲスト",learner:"SolPIK 学習者",chance:"{n}級 目標達成の可能性",goalEst:"目標 {g}点 · 予想 {e}点",goalNone:"目標 {g}点 · 予想 —点",rate:"達成率",green:"目標に届きそうです",yellow:"あと少しで届きます",red:"目標までもっと練習が必要です",none:"10問解くと予想点が出ます"},
+vi:{settings:"Cài đặt",guest:"Khách",learner:"Học viên SolPIK",chance:"Khả năng đạt cấp {n}",goalEst:"Mục tiêu {g} · Dự kiến {e}",goalNone:"Mục tiêu {g} · Dự kiến —",rate:"Mức đạt",green:"Có thể đạt mục tiêu",yellow:"Chỉ cần thêm một chút nữa",red:"Cần luyện thêm để đạt mục tiêu",none:"Làm 10 câu để xem điểm dự kiến"},
+th:{settings:"ตั้งค่า",guest:"ผู้เยี่ยมชม",learner:"ผู้เรียน SolPIK",chance:"โอกาสบรรลุระดับ {n}",goalEst:"เป้าหมาย {g} · คาดว่า {e}",goalNone:"เป้าหมาย {g} · คาดว่า —",rate:"อัตราบรรลุ",green:"บรรลุเป้าหมายได้",yellow:"อีกนิดเดียวก็ถึง",red:"ต้องฝึกเพิ่มเพื่อถึงเป้าหมาย",none:"ทำ 10 ข้อเพื่อดูคะแนนคาดการณ์"},
+mn:{settings:"Тохиргоо",guest:"Зочин",learner:"SolPIK суралцагч",chance:"{n}-р түвшний зорилгод хүрэх боломж",goalEst:"Зорилго {g} · Таамаг {e}",goalNone:"Зорилго {g} · Таамаг —",rate:"Биелэлт",green:"Зорилгод хүрэх боломжтой",yellow:"Бага зэрэг нэмбэл хүрнэ",red:"Зорилгод хүрэхийн тулд илүү дасгал хэрэгтэй",none:"10 асуулт бодвол таамаг оноо гарна"},
+fr:{settings:"Réglages",guest:"Invité",learner:"Apprenant SolPIK",chance:"Chances d'atteindre le niveau {n}",goalEst:"Objectif {g} · Estimé {e}",goalNone:"Objectif {g} · Estimé —",rate:"Progression",green:"Objectif à portée",yellow:"Presque — encore un petit effort",red:"Plus d'entraînement pour l'objectif",none:"Faites 10 questions pour voir l'estimation"}};
+Object.keys(GOAL_LABELS).forEach(function(lang){
+  if(I18N[lang])I18N[lang].settings=GOAL_LABELS[lang].settings;
+});
+function goalLabel(key,vars){
+  var str=(GOAL_LABELS[S.lang]&&GOAL_LABELS[S.lang][key])||GOAL_LABELS.ko[key]||key;
+  if(vars)Object.keys(vars).forEach(function(k){str=str.split("{"+k+"}").join(vars[k])});
+  return str;
+}
 function typeNoLabel(q){return t("typeNo",{area:areaLabel(q.area),n:q.qno});}
 function t(key,vars){
   var str=(I18N[S.lang]&&I18N[S.lang][key])||I18N.ko[key]||key;
@@ -1493,7 +1584,7 @@ function applyLang(lang,announce){
   document.documentElement.lang=lang;
   $("#lang-select").value=lang;
   $$("[data-i18n]").forEach(function(el){el.textContent=t(el.dataset.i18n)});
-  $("#logo-home").setAttribute("aria-label",t("goHome"));
+  renderProfile();
   $$(".lang[data-lang]").forEach(function(b){b.classList.toggle("sel",b.dataset.lang===lang)});
   renderLevel();renderPath();renderStats();renderReport();
   var seg=$("#type-seg .sel");if(seg)renderTypes(seg.dataset.area);
@@ -1510,7 +1601,7 @@ function applyLang(lang,announce){
 }
 
 /* ---------- state ---------- */
-var S={lang:"ko",level:3,hearts:5,gems:20,streak:1,xp:0,answeredToday:0,lesson:1,totalLessons:93,
+var S={lang:"ko",level:3,profileName:"",profileChar:"piki-yellow",hearts:5,gems:20,streak:1,xp:0,answeredToday:0,lesson:1,totalLessons:93,
        quiz:null,lastResult:null,questsDone:{},listenCorrect:0,bestCombo:0,ability:null,weakArea:null,
        lessonStars:{},lessonReports:{},lastStudyDate:null,questDate:null,
        rl:{byKey:{},total:0,pending:[]},dayPlan:null};
@@ -1603,7 +1694,8 @@ function saveHistory(){
       reports[k]=serReport(S.lessonReports[k]);
     });
     localStorage.setItem(HISTORY_KEY,JSON.stringify({
-      v:1,lang:S.lang,level:S.level,hearts:S.hearts,gems:S.gems,
+      v:1,lang:S.lang,level:S.level,profileName:S.profileName,profileChar:S.profileChar,
+      hearts:S.hearts,gems:S.gems,
       streak:S.streak,xp:S.xp,answeredToday:S.answeredToday,lesson:S.lesson,
       questsDone:S.questsDone,listenCorrect:S.listenCorrect,
       bestCombo:S.bestCombo,ability:S.ability,weakArea:S.weakArea,
@@ -1623,6 +1715,9 @@ function loadHistory(){
   if(!d||typeof d!=="object")return;
   if(I18N[d.lang])S.lang=d.lang;
   if([3,4,5,6].indexOf(d.level)>=0)S.level=d.level;
+  if(typeof d.profileName==="string")S.profileName=d.profileName.slice(0,16);
+  if(["piki-yellow","piki-red","piki-orange","piki-green","piki-blue"].indexOf(d.profileChar)>=0)
+    S.profileChar=d.profileChar;
   ["hearts","gems","streak","xp","answeredToday","listenCorrect","bestCombo"]
     .forEach(function(k){if(typeof d[k]==="number"&&isFinite(d[k]))S[k]=d[k];});
   S.hearts=Math.max(0,Math.min(5,S.hearts));
@@ -1926,12 +2021,66 @@ $("#bottomnav").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;SFX.click();
   show(b.dataset.view);
 });
-/* 상단 병아리·SolPIK 로고도 홈으로: 풀던 중이면 나가기와 똑같이
-   타이머를 멈추고 저장한 뒤 홈으로 간다 (아래 홈 버튼은 그대로) */
-$("#logo-home").addEventListener("click",function(){
-  if($("#view-quiz").classList.contains("on")){$("#btn-quit").click();return;}
-  SFX.click();show("home");
+/* 상단 프로필(아이디·캐릭터)은 눌러도 홈으로 가지 않는다.
+   아이디와 캐릭터는 설정 안에서 바꾸고, 이 기기에 저장된다 */
+$("#profile-name-input").addEventListener("input",function(){
+  S.profileName=this.value.slice(0,16);
+  renderProfile();saveHistory();
 });
+$("#char-row").addEventListener("click",function(e){
+  var b=e.target.closest("[data-char]");if(!b)return;
+  S.profileChar=b.dataset.char;SFX.select();
+  renderProfile();saveHistory();
+});
+
+/* ---------- profile + goal signal ---------- */
+/* 상단 왼쪽: 로그인 아이디와 그 캐릭터. 아이디를 아직 안 넣었으면
+   게스트로 보이고, 설정에서 넣으면 그 아이디로 바뀐다 */
+function renderProfile(){
+  var name=(S.profileName||"").trim();
+  $("#profile-name").textContent=name||goalLabel("guest");
+  $("#profile-sub").textContent=goalLabel("learner");
+  $("#profile-char").src=imgSrc(S.profileChar);
+  var input=$("#profile-name-input");
+  if(input&&document.activeElement!==input)input.value=S.profileName||"";
+  $$("#char-row .char-pick").forEach(function(b){
+    b.classList.toggle("sel",b.dataset.char===S.profileChar);
+  });
+}
+/* 리포트와 같은 예상 점수 계산: 최근 차시 정답률을 목표 급수 만점에
+   대입한다. 홈 신호등과 리포트가 같은 숫자를 보여주도록 한곳에서 센다 */
+function estimatedScore(level,acc){
+  var L=LEVELS[level];
+  return Math.round(L.max*(0.28+0.64*acc/100));
+}
+/* 목표 성취 가능성 신호등: 달성률(예상÷목표) 100% 이상 초록,
+   85% 이상 노랑, 그 아래 빨강. 아직 리포트가 없으면 불이 꺼져 있다 */
+function renderGoalSignal(){
+  var L=LEVELS[S.level],r=S.lastResult;
+  var box=$("#goal-signal");
+  $("#gs-title").textContent=goalLabel("chance",{n:S.level});
+  $("#gs-rate-label").textContent=goalLabel("rate");
+  var state="",verdict=goalLabel("none");
+  if(r&&typeof r.acc==="number"){
+    var est=estimatedScore(S.level,r.acc);
+    var rate=Math.round(est/L.goal*100);
+    state=rate>=100?"green":rate>=85?"yellow":"red";
+    verdict=goalLabel(state);
+    $("#gs-scores").textContent=goalLabel("goalEst",{g:L.goal,e:est});
+    $("#gs-rate").textContent=rate+"%";
+  }else{
+    $("#gs-scores").textContent=goalLabel("goalNone",{g:L.goal});
+    $("#gs-rate").textContent="—";
+  }
+  box.className="goal-signal"+(state?" "+state:"");
+  $("#light-r").classList.toggle("on",state==="red");
+  $("#light-y").classList.toggle("on",state==="yellow");
+  $("#light-g").classList.toggle("on",state==="green");
+  box.setAttribute("aria-label",
+    goalLabel("chance",{n:S.level})+" · "+$("#gs-scores").textContent+" · "+
+    goalLabel("rate")+" "+$("#gs-rate").textContent+" · "+verdict);
+  box.title=verdict;
+}
 
 /* ---------- level select ---------- */
 function levelChips(el,cb){
@@ -1961,6 +2110,8 @@ function renderLevel(){
   }
   $("#range-vis").innerHTML=cells;
   $("#range-note").textContent=S.level+"급 목표 "+L.goal+"점 / "+L.max+"점";
+  renderGoalSignal();
+  renderReport(); /* 급수가 바뀌면 리포트 목표·예상 점수도 같이 바뀐다 */
 }
 
 /* ---------- journey: stages centred on the current lesson ---------- */
@@ -3112,9 +3263,11 @@ function renderReport(){
   $("#report-empty").style.display=r?"none":"";
   $("#report-body").style.display=r?"":"none";
   if(!r)return;
-  var L=LEVELS[r.level];
-  var est=Math.round(L.max*(0.28+0.64*r.acc/100));
-  $("#report-goal-sub").textContent="TOPIK "+r.level+"급 목표 "+L.goal+"점 / "+L.max+"점 · 최근 차시 결과 기반 추정이에요.";
+  /* 목표 급수는 지금 설정된 급수 기준이다: 설정에서 급수를 바꾸면
+     리포트와 홈 신호등의 목표·예상 점수가 함께 바뀐다 */
+  var L=LEVELS[S.level];
+  var est=estimatedScore(S.level,r.acc);
+  $("#report-goal-sub").textContent="TOPIK "+S.level+"급 목표 "+L.goal+"점 / "+L.max+"점 · 최근 차시 결과 기반 추정이에요.";
   $("#g-fill").style.width=Math.min(100,est/L.max*100)+"%";
   var mark=$("#g-mark");mark.style.left="calc("+(L.goal/L.max*100)+"% - 2px)";
   mark.dataset.l="목표 "+L.goal+"점";
@@ -3151,7 +3304,7 @@ function openSheet(page){
     if(on)found=p;
   });
   if(!found)return;
-  var SHEET_TITLES={level:"sheetLevel",friends:"sheetFriends",quests:"sheetQuests",types:"sheetTypes",langs:"sheetLangs",quality:"sheetQuality",effects:"sheetEffects"};
+  var SHEET_TITLES={level:"settings",friends:"sheetFriends",quests:"sheetQuests",types:"sheetTypes",langs:"sheetLangs",quality:"sheetQuality",effects:"sheetEffects"};
   $("#sheet-title").textContent=SHEET_TITLES[page]?t(SHEET_TITLES[page]):(found.dataset.title||"");
   $("#sheet-wrap").classList.add("on");
   document.querySelector(".sheet-body").scrollTop=0;

@@ -84,6 +84,7 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .pill.b{background:#e2e4ff;color:var(--blue-d)}
 .pill.r{background:var(--red-bg);color:var(--red-d)}
 .pill.p{background:#f3e2ff;color:#8b3fd9}
+.pill.o{background:#ffe7cc;color:#b45a00}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font-weight:900;font-size:15px;padding:10px 18px;border-radius:999px;background:#fff;
   border:2px solid var(--line);box-shadow:0 3px 0 var(--line);min-height:44px}
@@ -1309,7 +1310,7 @@ var ICONS={
   ear:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a7 7 0 0 1 7 7c0 3-1.6 4.6-3 6.2C14.7 17.7 14 19 14 20.5a2.5 2.5 0 0 1-5 0c0-.6.5-1 1-1s1 .4 1 1c0 .6.4 1 1 1s1-.4 1-1c0-2.2 1-3.8 2.4-5.4C16.6 13.6 17.5 12.4 17.5 10A5.5 5.5 0 1 0 6.5 10c0 .6-.4 1-1 1s-1-.4-1-1A7.5 7.5 0 0 1 12 3z"/></svg>'
 };
 
-/* ---------- questions: 오늘의 10문항 (유형 10개) ---------- */
+/* ---------- questions: 문제 풀 (한 차시는 이 중 10문항) ---------- */
 var QUESTIONS=[
  {area:"읽기",type:"빈칸 추론",band:"기본",char:"piki-orange",who:"주황이",
   title:"빈칸에 들어갈 말로 가장 알맞은 것을 고르십시오.",
@@ -1370,11 +1371,38 @@ var QUESTIONS=[
   passage:"<b>온라인 수업을 선호하는 학생 비율</b><br>2023년 30% → 2024년 45% → 2025년 58%<br>이유: 시간과 장소에 상관없이 들을 수 있어서 (62%)",
   options:["온라인 수업을 선호하는 학생이 계속 늘고 있다.","학생들은 교실에서 듣는 수업을 더 좋아한다.","온라인 수업은 2025년에 가장 적게 선택되었다.","시간이 부족해서 온라인 수업을 싫어한다."],answer:0,
   explain:"30%에서 58%로 계속 늘었으므로 '선호하는 학생이 계속 늘고 있다'가 자료와 일치해요.",
-  en:"The share rose from 30% to 58%, so more students prefer online classes."}
+  en:"The share rose from 30% to 58%, so more students prefer online classes."},
+ {area:"듣기",type:"다음 행동 파악",band:"기초",char:"piki-red",who:"빨강이",
+  title:"다음을 듣고 여자가 할 행동으로 가장 알맞은 것을 고르십시오.",
+  listen:[["남자","도서관에서 빌린 책, 오늘까지 반납해야 해요.",0.85],["여자","아, 잊고 있었어요. 지금 바로 도서관에 가서 반납할게요.",1.15]],
+  options:["책을 빌린다.","도서관에 가서 책을 반납한다.","회의에 참석한다.","책을 산다."],answer:1,
+  explain:"여자가 지금 바로 도서관에 가서 책을 반납하겠다고 했어요.",
+  en:"She says she will go to the library right away to return the book."},
+ {area:"읽기",type:"세부 내용 파악",band:"기초",char:"piki-orange",who:"주황이",
+  title:"다음 안내문의 내용과 같은 것을 고르십시오.",
+  passage:"<b>공원 이용 안내</b><br>공원은 아침 여섯 시부터 밤 열 시까지 열려 있습니다. 공원 안에서는 자전거를 탈 수 없으며, 쓰레기는 반드시 쓰레기통에 버려 주세요.",
+  options:["공원은 밤 열한 시까지 열려 있다.","공원 안에서 자전거를 탈 수 있다.","쓰레기는 쓰레기통에 버려야 한다.","공원은 아침 일곱 시에 연다."],answer:2,
+  explain:"안내문에 쓰레기는 반드시 쓰레기통에 버려 달라고 되어 있어요.",
+  en:"The notice says trash must be thrown in a trash can."},
+ {area:"읽기",type:"중심 내용 파악",band:"기본",char:"piki-orange",who:"주황이",
+  title:"다음 글의 중심 내용으로 가장 알맞은 것을 고르십시오.",
+  passage:"새로운 언어를 배울 때는 매일 조금씩 꾸준히 하는 것이 중요하다. 하루에 열 시간 공부하고 일주일을 쉬는 것보다, 매일 삼십 분씩 복습하는 편이 기억에 오래 남는다.",
+  options:["언어는 한 번에 많이 공부해야 한다.","매일 꾸준히 복습하면 기억에 오래 남는다.","외국어 공부는 일주일에 한 번이면 충분하다.","단어를 많이 외우는 것이 가장 중요하다."],answer:1,
+  explain:"매일 조금씩 꾸준히 복습하는 편이 기억에 오래 남는다는 것이 중심 내용이에요.",
+  en:"Reviewing a little every day stays in memory longer."},
+ {area:"쓰기",type:"설명문 빈칸 채우기",band:"기본",char:"piki-green",who:"초록이",
+  title:"빈칸에 들어갈 말로 가장 알맞은 것을 고르십시오.",
+  passage:"물은 우리 몸의 대부분을 차지한다. 그래서 물을 충분히 마시지 않으면 몸이 쉽게 피곤해진다. 건강을 위해서는 하루에 물을 <span class='blank'>(&nbsp;&nbsp;㉠&nbsp;&nbsp;)</span> 마시는 것이 좋다.",
+  options:["조금씩 자주","한 번에 많이만","운동할 때만","자기 전에만"],answer:0,
+  explain:"건강을 위해서는 물을 조금씩 자주 마시는 것이 좋다는 설명이에요.",
+  en:"For health, drinking water little and often is best."}
 ];
 /* 번호별 유형: TOPIK 문항 번호가 곧 유형이다. 듣기 13번과 읽기 13번은
    다른 유형이므로 기록 키는 영역+번호로 잡는다. (쓰기는 51~54번) */
-var QNO=[16,22,13,3,4,13,25,51,30,53];
+var QNO=[16,22,13,3,4,13,25,51,30,53,10,9,19,52];
+/* 문제 풀(14개)과 한 차시 문항 수(10개)는 다르다. 초반에는 도전 구간
+   문제를 빼고 기초·기본 문제만으로 10문항을 서로 다르게 뽑는다 */
+var LESSON_Q=10;
 QUESTIONS.forEach(function(q,i){q.qno=QNO[i];q.qIdx=i;});
 function qKey(q){return q.area+":"+q.qno;}
 
@@ -1560,44 +1588,66 @@ fr:{typeNo:"Type {area} n° {n}",rlRetryIn:"Tu as manqué {type} : il revient da
 Object.keys(I18N_RL).forEach(function(lang){
   Object.keys(I18N_RL[lang]).forEach(function(k){I18N[lang][k]=I18N_RL[lang][k];});
 });
-/* 출제 이유 배지: 유형 줄 맨 오른쪽에 약점 공략/강화학습/신규 출제로
-   표시하고, 누르면 왜 나왔는지 한 줄 설명이 뜬다 */
+/* 출제 이유 배지: 유형 줄 맨 오른쪽에 신규/약점/강화/복습/도전
+   다섯 가지로 표시하고, 누르면 왜 나왔는지 한 줄 설명이 뜬다.
+   신규=처음 나오는 유형(모든 유형을 한 번씩 먼저 낸다),
+   약점=틀렸거나 숙련도가 낮은 유형, 강화=맞힌 유형을 굳히기,
+   복습=이미 익힌 유형을 잊기 전에 확인, 도전=숙련도가 충분히
+   오른 뒤에만 나오는 한 단계 높은 문제 */
 var REASON_LABELS={
-ko:{weak:"약점 공략",reinforce:"강화학습",fresh:"신규 출제",
-  whyWeak:"지난번 틀렸거나 숙련도가 낮은 유형이라 다시 나왔어요.",
-  whyReinforce:"맞힌 유형도 잊지 않도록 한 번 더 섞어 냈어요.",
-  whyFresh:"아직 풀어 보지 않은 새 유형이에요."},
-en:{weak:"Weak spot",reinforce:"Reinforce",fresh:"New type",
-  whyWeak:"This type was missed before or mastery is low, so it's back.",
-  whyReinforce:"You got this type right — it returns once more so it sticks.",
-  whyFresh:"A new type you haven't tried yet."},
-zh:{weak:"弱点攻克",reinforce:"强化学习",fresh:"新题",
-  whyWeak:"这个类型之前答错或熟练度较低，所以再次出现。",
-  whyReinforce:"答对的类型也会再混入一次，巩固记忆。",
-  whyFresh:"这是还没做过的新类型。"},
-ja:{weak:"弱点攻略",reinforce:"強化学習",fresh:"新規出題",
-  whyWeak:"前に間違えた、または習熟度が低いタイプなので再び出ました。",
-  whyReinforce:"正解したタイプも忘れないよう、もう一度混ぜました。",
-  whyFresh:"まだ解いていない新しいタイプです。"},
-vi:{weak:"Điểm yếu",reinforce:"Củng cố",fresh:"Câu mới",
-  whyWeak:"Dạng này từng làm sai hoặc độ thành thạo còn thấp nên quay lại.",
-  whyReinforce:"Dạng đã đúng cũng quay lại một lần nữa để nhớ lâu.",
-  whyFresh:"Dạng mới bạn chưa làm lần nào."},
-th:{weak:"เจาะจุดอ่อน",reinforce:"เสริมความจำ",fresh:"ข้อใหม่",
-  whyWeak:"แบบนี้เคยพลาดหรือความชำนาญยังต่ำ จึงกลับมาอีกครั้ง",
-  whyReinforce:"แบบที่ตอบถูกก็กลับมาอีกครั้งเพื่อให้จำแม่น",
-  whyFresh:"แบบใหม่ที่ยังไม่เคยทำ"},
-mn:{weak:"Сул тал",reinforce:"Бэхжүүлэх",fresh:"Шинэ",
-  whyWeak:"Энэ төрлийг өмнө нь алдсан эсвэл эзэмшилт бага тул дахин гарлаа.",
-  whyReinforce:"Зөв хариулсан төрөл ч мартахгүйн тулд дахин холигдлоо.",
-  whyFresh:"Одоогоор бодож үзээгүй шинэ төрөл."},
-fr:{weak:"Point faible",reinforce:"Renforce",fresh:"Nouveau",
-  whyWeak:"Ce type a été manqué ou la maîtrise est faible : il revient.",
+ko:{fresh:"신규",weak:"약점",reinforce:"강화",review:"복습",challenge:"도전",
+  whyFresh:"처음 나오는 새 유형이에요. 모든 유형을 한 번씩 먼저 해 봐요.",
+  whyWeak:"틀렸거나 숙련도가 낮은 유형이라 약점으로 다시 나왔어요.",
+  whyReinforce:"맞힌 유형을 잊지 않게 한 번 더 섞어 실력을 굳혀요.",
+  whyReview:"익힌 유형을 잊기 전에 다시 확인하는 복습이에요.",
+  whyChallenge:"숙련도가 충분히 올라 한 단계 높은 도전 문제예요."},
+en:{fresh:"New",weak:"Weak",reinforce:"Reinforce",review:"Review",challenge:"Challenge",
+  whyFresh:"A brand-new type. Every type gets a first try.",
+  whyWeak:"Missed before or low mastery, so it returns as a weak spot.",
+  whyReinforce:"You got this type right — it returns once more to lock it in.",
+  whyReview:"A foundation or mastered type, checked again before you forget it.",
+  whyChallenge:"Your mastery is high enough for a step-up challenge question."},
+zh:{fresh:"新题",weak:"弱点",reinforce:"强化",review:"复习",challenge:"挑战",
+  whyFresh:"第一次出现的新类型，每个类型都会先做一次。",
+  whyWeak:"之前答错或熟练度较低，所以作为弱点再次出现。",
+  whyReinforce:"答对的类型再混入一次，巩固实力。",
+  whyReview:"基础或已掌握的类型，在忘记前再确认一次。",
+  whyChallenge:"熟练度已经足够高，这是高一阶的挑战题。"},
+ja:{fresh:"新規",weak:"弱点",reinforce:"強化",review:"復習",challenge:"挑戦",
+  whyFresh:"初めて出る新しいタイプです。すべてのタイプを一度ずつやります。",
+  whyWeak:"前に間違えた、または習熟度が低いので弱点として再び出ました。",
+  whyReinforce:"正解したタイプを忘れないよう、もう一度混ぜて固めます。",
+  whyReview:"基礎・身につけたタイプを忘れる前に確認する復習です。",
+  whyChallenge:"習熟度が十分に上がったので、一段高い挑戦問題です。"},
+vi:{fresh:"Mới",weak:"Điểm yếu",reinforce:"Củng cố",review:"Ôn tập",challenge:"Thử thách",
+  whyFresh:"Dạng hoàn toàn mới. Mọi dạng đều được làm thử một lần trước.",
+  whyWeak:"Từng làm sai hoặc độ thành thạo thấp nên quay lại như điểm yếu.",
+  whyReinforce:"Dạng đã đúng quay lại một lần nữa để chắc chắn hơn.",
+  whyReview:"Dạng nền tảng hoặc đã nắm vững, ôn lại trước khi quên.",
+  whyChallenge:"Độ thành thạo đã đủ cao cho câu thử thách khó hơn một bậc."},
+th:{fresh:"ใหม่",weak:"จุดอ่อน",reinforce:"เสริม",review:"ทบทวน",challenge:"ท้าทาย",
+  whyFresh:"แบบใหม่ที่เพิ่งออกครั้งแรก ทุกแบบจะได้ลองทำก่อนหนึ่งครั้ง",
+  whyWeak:"เคยพลาดหรือความชำนาญต่ำ จึงกลับมาเป็นจุดอ่อน",
+  whyReinforce:"แบบที่ตอบถูกกลับมาอีกครั้งเพื่อให้แม่นขึ้น",
+  whyReview:"แบบพื้นฐานหรือที่ชำนาญแล้ว ทบทวนก่อนจะลืม",
+  whyChallenge:"ความชำนาญสูงพอสำหรับข้อท้าทายที่ยากขึ้นหนึ่งขั้น"},
+mn:{fresh:"Шинэ",weak:"Сул тал",reinforce:"Бэхжүүлэх",review:"Давтах",challenge:"Сорилт",
+  whyFresh:"Анх удаа гарч буй шинэ төрөл. Бүх төрлийг нэг нэг удаа эхлээд хийнэ.",
+  whyWeak:"Өмнө нь алдсан эсвэл эзэмшилт бага тул сул тал болж дахин гарлаа.",
+  whyReinforce:"Зөв хариулсан төрөл дахин холигдож, мэдлэгийг бататгана.",
+  whyReview:"Суурь буюу эзэмшсэн төрлийг мартахын өмнө давтана.",
+  whyChallenge:"Эзэмшилт хангалттай өссөн тул нэг шат өндөр сорилт."},
+fr:{fresh:"Nouveau",weak:"Point faible",reinforce:"Renforce",review:"Révision",challenge:"Défi",
+  whyFresh:"Un tout nouveau type. Chaque type est essayé une première fois.",
+  whyWeak:"Manqué ou maîtrise faible : il revient comme point faible.",
   whyReinforce:"Type réussi, remélangé une fois pour bien l'ancrer.",
-  whyFresh:"Un nouveau type que tu n'as pas encore essayé."}};
+  whyReview:"Type de base ou maîtrisé, revu avant de l'oublier.",
+  whyChallenge:"Ta maîtrise est assez haute pour une question défi d'un cran au-dessus."}};
 function reasonText(kind,why){
   var L=REASON_LABELS[S.lang]||REASON_LABELS.ko;
-  return why?L[kind==="weak"?"whyWeak":kind==="reinforce"?"whyReinforce":"whyFresh"]:L[kind];
+  if(!L[kind])kind="review";
+  return why?L[{fresh:"whyFresh",weak:"whyWeak",reinforce:"whyReinforce",
+    review:"whyReview",challenge:"whyChallenge"}[kind]]:L[kind];
 }
 /* 설정 버튼·상단 프로필·목표 성취 가능성(신호등) 문구 */
 var GOAL_LABELS={
@@ -1655,7 +1705,7 @@ function applyLang(lang,announce){
   renderLevel();renderPath();renderStats();renderReport();
   var seg=$("#type-seg .sel");if(seg)renderTypes(seg.dataset.area);
   if(S.quiz){
-    $("#btn-check").textContent=S.quiz.checked?(S.quiz.i===QUESTIONS.length-1?t("seeResult"):t("cont")):t("check");
+    $("#btn-check").textContent=S.quiz.checked?(S.quiz.i===LESSON_Q-1?t("seeResult"):t("cont")):t("check");
     $("#q-meta").innerHTML=qMetaHtml(QUESTIONS[S.quiz.seq[S.quiz.i]]);
     $("#q-type").innerHTML=qTypeHtml(QUESTIONS[S.quiz.seq[S.quiz.i]]);
     renderQuizNav();
@@ -1717,7 +1767,7 @@ function deReport(rep){
     results:deResults(rep.results)};
 }
 function validSeq(seq){
-  if(!Array.isArray(seq)||seq.length!==QUESTIONS.length)return false;
+  if(!Array.isArray(seq)||seq.length!==LESSON_Q)return false;
   var seen={};
   for(var i=0;i<seq.length;i++){
     if(typeof seq[i]!=="number"||!QUESTIONS[seq[i]]||seen[seq[i]])return false;
@@ -1732,13 +1782,13 @@ function serQuiz(quiz){
     orderPicked:(quiz.orderPicked||[]).slice(),checked:!!quiz.checked,
     lesson:quiz.lesson,ability:quiz.ability,seq:(quiz.seq||[]).slice(),
     weak:quiz.weak||{},weakType:quiz.weakType||{},adaptNote:quiz.adaptNote||"stay",
-    nextReason:quiz.nextReason||"new",states:quiz.states||[],
+    nextReason:quiz.nextReason||"fresh",states:quiz.states||[],
     slotReason:quiz.slotReason||{},variants:quiz.variants||{},
     due:(quiz.due||[]).filter(function(d){return d&&!d.placed;})};
 }
 function deQuiz(quiz){
   if(!quiz||!validSeq(quiz.seq)||typeof quiz.lesson!=="number")return null;
-  return {i:Math.max(0,Math.min(QUESTIONS.length-1,quiz.i||0)),
+  return {i:Math.max(0,Math.min(LESSON_Q-1,quiz.i||0)),
     correct:quiz.correct||0,combo:quiz.combo||0,best:quiz.best||0,xp:quiz.xp||0,
     results:deResults(quiz.results),
     selected:(quiz.selected==null?null:quiz.selected),
@@ -1746,7 +1796,7 @@ function deQuiz(quiz){
     checked:!!quiz.checked,advancing:false,lesson:quiz.lesson,
     ability:(typeof quiz.ability==="number"?quiz.ability:2),
     seq:quiz.seq.slice(),weak:quiz.weak||{},weakType:quiz.weakType||{},
-    adaptNote:quiz.adaptNote||"stay",nextQ:null,nextReason:quiz.nextReason||"new",
+    adaptNote:quiz.adaptNote||"stay",nextQ:null,nextReason:quiz.nextReason||"fresh",
     states:Array.isArray(quiz.states)?quiz.states:[],
     slotReason:quiz.slotReason||{},variants:quiz.variants||{},
     due:Array.isArray(quiz.due)?quiz.due.filter(function(d){
@@ -1811,6 +1861,12 @@ function loadHistory(){
     S.dayPlan={lesson:d.dayPlan.lesson,seq:d.dayPlan.seq.slice(),
       slotReason:d.dayPlan.slotReason||{},variants:d.dayPlan.variants||{}};
   S.quiz=deQuiz(d.quiz);
+  /* 옛 저장본에 도전 문제가 들어 있어도 조건을 못 채우면 빼 둔다 */
+  if(S.quiz)sanitizeChallengeSlots(S.quiz.seq,S.quiz.slotReason,
+    S.quiz.results,S.quiz.variants,S.quiz.states);
+  if(S.dayPlan)sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,
+    S.quiz&&S.quiz.lesson===S.dayPlan.lesson?S.quiz.results:null,
+    S.dayPlan.variants,null);
   /* 날짜가 바뀌면 오늘 퀘스트만 새로 세고, 학습 이력은 그대로 둔다.
      연속 학습은 어제까지 이어졌으면 유지, 이틀 이상 비면 끊긴 것으로 본다. */
   if(S.questDate!==todayKey()){
@@ -1879,24 +1935,17 @@ var TODAY_TYPES={
   zh:"今天是{types}题型",ja:"今日は{types}タイプ",
   vi:"Hôm nay: dạng {types}",th:"วันนี้: แบบ{types}",
   mn:"Өнөөдөр: {types} төрөл",fr:"Aujourd'hui : {types}"};
-/* 강화학습 출제 한 줄: 오늘 계획의 실제 사유(틀린 유형 재출제/맞은 유형 강화) 기준 */
+/* 강화학습 출제 한 줄: 오늘 계획의 실제 사유 개수를 신규·약점·강화·복습·
+   도전으로 세어 보여준다. 도전은 숙련도가 오른 뒤에만 개수가 생긴다 */
 var TODAY_RL={
-  ko:{both:"틀린 유형 {a}개를 다시 넣고 맞은 유형 {b}개를 강화했어요",retry:"틀린 유형 {a}개를 다시 넣었어요",
-      reinforce:"맞은 유형 {b}개를 다시 섞었어요",fresh:"새 유형으로 골고루 뽑았어요"},
-  en:{both:"Missed types ×{a} back · correct types ×{b} reinforced",retry:"Missed types ×{a} are back",
-      reinforce:"Correct types ×{b} mixed back in",fresh:"A fresh mix of new types"},
-  zh:{both:"错题类型{a}个重出 · 对题类型{b}个强化",retry:"错题类型{a}个重新加入",
-      reinforce:"对题类型{b}个再次混入",fresh:"新题型均衡抽取"},
-  ja:{both:"間違えたタイプ{a}個再出題 · 正解タイプ{b}個強化",retry:"間違えたタイプ{a}個を再び入れました",
-      reinforce:"正解タイプ{b}個を再び混ぜました",fresh:"新しいタイプをバランスよく出題"},
-  vi:{both:"Dạng sai ×{a} quay lại · dạng đúng ×{b} củng cố",retry:"Dạng sai ×{a} đã quay lại",
-      reinforce:"Dạng đúng ×{b} đã trộn lại",fresh:"Trộn đều các dạng mới"},
-  th:{both:"แบบที่พลาด {a} ข้อกลับมา · แบบที่ถูก {b} ข้อเสริม",retry:"แบบที่พลาด {a} ข้อกลับมาแล้ว",
-      reinforce:"แบบที่ถูก {b} ข้อผสมกลับมา",fresh:"สุ่มแบบใหม่ให้สมดุล"},
-  mn:{both:"Алдсан төрөл {a} дахин · зөв төрөл {b} бэхжүүлсэн",retry:"Алдсан төрөл {a} дахин орлоо",
-      reinforce:"Зөв төрөл {b} дахин холигдлоо",fresh:"Шинэ төрлүүдийг тэнцвэртэй сонгосон"},
-  fr:{both:"Types manqués ×{a} · types réussis ×{b} renforcés",retry:"Types manqués ×{a} de retour",
-      reinforce:"Types réussis ×{b} remélangés",fresh:"Un mélange équilibré de nouveaux types"}};
+  ko:{fresh:"신규 {n}개",weak:"약점 {n}개",reinforce:"강화 {n}개",review:"복습 {n}개",challenge:"도전 {n}개"},
+  en:{fresh:"new {n}",weak:"weak {n}",reinforce:"reinforce {n}",review:"review {n}",challenge:"challenge {n}"},
+  zh:{fresh:"新题{n}个",weak:"弱点{n}个",reinforce:"强化{n}个",review:"复习{n}个",challenge:"挑战{n}个"},
+  ja:{fresh:"新規{n}個",weak:"弱点{n}個",reinforce:"強化{n}個",review:"復習{n}個",challenge:"挑戦{n}個"},
+  vi:{fresh:"mới {n}",weak:"điểm yếu {n}",reinforce:"củng cố {n}",review:"ôn tập {n}",challenge:"thử thách {n}"},
+  th:{fresh:"ใหม่ {n}",weak:"จุดอ่อน {n}",reinforce:"เสริม {n}",review:"ทบทวน {n}",challenge:"ท้าทาย {n}"},
+  mn:{fresh:"шинэ {n}",weak:"сул тал {n}",reinforce:"бэхжүүлэх {n}",review:"давтах {n}",challenge:"сорилт {n}"},
+  fr:{fresh:"nouveau {n}",weak:"point faible {n}",reinforce:"renforce {n}",review:"révision {n}",challenge:"défi {n}"}};
 function shortType(type){
   if(S.lang!=="ko")return typeLabel(type);
   var map={"내용과 일치하는 그림/그래프 고르기":"그림/그래프","유의 표현(문법)":"유의 표현",
@@ -1926,19 +1975,20 @@ function renderTodayLesson(){
     .map(shortType);
   if(top.join("·").length>17)top=top.slice(0,1);
   var ment=(TODAY_TYPES[S.lang]||TODAY_TYPES.ko).split("{types}").join(top.join("·"));
-  var retryN=0,reinN=0;
+  var reasonN={fresh:0,weak:0,reinforce:0,review:0,challenge:0};
   planSeq.forEach(function(idx,slot){
-    if(reasons[slot]==="retry"||reasons[slot]==="weak")retryN++;
-    else if(reasons[slot]==="reinforce"||reasons[slot]==="mix")reinN++;
+    reasonN[reasonKindOf(reasons[slot],QUESTIONS[idx])]++;
   });
   var rl=TODAY_RL[S.lang]||TODAY_RL.ko;
-  var rlLine=(retryN&&reinN?rl.both:retryN?rl.retry:reinN?rl.reinforce:rl.fresh)
-    .split("{a}").join(retryN).split("{b}").join(reinN);
+  var rlLine=["fresh","weak","reinforce","review","challenge"]
+    .filter(function(k){return reasonN[k]>0;})
+    .map(function(k){return rl[k].split("{n}").join(reasonN[k]);})
+    .join(" · ");
   var titleEl=$("#today-title");
   if(titleEl)titleEl.innerHTML=(TODAY_TITLE[S.lang]||TODAY_TITLE.ko).split("{n}").join(n);
   /* 두 줄로 나누지 않고, 같은 서체로 한 문장으로 이어서 보여준다 */
   el.textContent=S.lang==="ko"
-    ? ment+" "+rlLine+"."
+    ? ment+" "+rlLine+"로 뽑았어요."
     : ment+", "+rlLine.charAt(0).toLowerCase()+rlLine.slice(1)
       +((S.lang==="ja"||S.lang==="zh")?"。":".");
 }
@@ -2445,22 +2495,62 @@ function initialAbility(lesson){
 /* ---- 강화학습 출제 (reinforcement scheduling by question-number type) ----
    번호가 곧 유형이다 (예: 읽기 16번 = 빈칸 추론). 유형마다 숙련도를 둔다.
    하루 세트는 고정이다. 오늘 결과는 오늘 세트를 바꾸지 않고 내일
-   세트에 반영된다.
-   · 틀리면: 숙련도가 크게 깎이고, 그 번호 유형이 내일 앞쪽에 다시 나온다.
-   · 맞으면: 숙련도가 오르지만 사라지지 않는다. 내일 한 번 더
-     섞여 나온다(강화).
-   · 아직 안 본 유형과 약한 유형일수록 뽑힐 가중치가 크고, 다 맞힌
-     유형도 가중치가 0이 되지 않아 계속 섞인다.
+   세트에 반영된다. 출제 이유는 다섯 가지다.
+   · 신규: 처음 나오는 유형. 모든 영역·유형을 한 번씩 먼저 해 보도록
+     아직 안 본 유형을 예약된 반복보다 먼저 앉힌다. 그래서 초반 차시는
+     거의 다 신규로 나온다.
+   · 약점: 틀렸거나 숙련도가 낮은 유형. 내일 앞쪽에 다시 나온다.
+   · 강화: 맞혔지만 아직 굳지 않은 유형. 내일 한 번 더 섞여 나온다.
+   · 복습: 숙련도가 높거나 연속으로 맞힌 유형. 잊기 전에 뒤쪽에서
+     다시 확인한다.
+   · 도전: 도전 구간(21~30번대) 문제. 초반 학습자에게는 주지 않는다.
+     누적 20문항 이상 풀고, 본 유형 평균 숙련도 62% 이상, 추정 수준이
+     충분히 오른 뒤에만 한 차시에 최대 2개, 뒤쪽 칸에만 나온다.
+     숙련도가 떨어지면 도전은 다시 빠지고, 예약돼 있던 도전 유형도
+     조건을 다시 만족할 때까지 미뤄진다.
    · 같은 문제는 한 차시에 두 번 나오지 않는다. 한 차시 10문항은
-     서로 다른 문제 10개로만 뽑는다(복습·강화 예약도 마찬가지).
+     서로 다른 문제 10개로만 뽑는다(예약 출제도 마찬가지).
    · 다시 나올 때는 보기 순서를 섞어 위치 암기를 막는다. */
 function rlRec(q){
   var k=qKey(q);
   if(!S.rl.byKey[k])S.rl.byKey[k]={seen:0,ok:0,wrong:0,streak:0,lapses:0,mastery:0.5,lastOk:null};
   return S.rl.byKey[k];
 }
-function rlWeight(q,target,sessionCount){
+function isChallengeBand(q){return q.band==="도전"||q.band==="실전";}
+/* 도전 출제 조건: 충분히 풀었고(20문항+) 유형 숙련도가 고르게 올랐을 때만 */
+function challengeEligible(){
+  if((S.rl.total||0)<20)return false;
+  var seen=0,sum=0;
+  Object.keys(S.rl.byKey).forEach(function(k){
+    var r=S.rl.byKey[k];
+    if(r&&r.seen){seen++;sum+=r.mastery;}
+  });
+  if(seen<6||sum/seen<0.62)return false;
+  return S.ability==null||S.ability>=2.0;
+}
+/* 이 문제를 지금 내면 어떤 이유인가. 도전 구간은 조건을 만족할 때만
+   도전으로, 처음 보는 그 밖의 유형은 신규로 표시한다 */
+function classifyReason(q){
+  var rec=S.rl.byKey[qKey(q)];
+  if(isChallengeBand(q)&&challengeEligible()&&
+     !(rec&&rec.seen&&!rec.lastOk&&rec.mastery<0.45))return "challenge";
+  if(!rec||!rec.seen)return "fresh";
+  if(!rec.lastOk||rec.mastery<0.45)return "weak";
+  if(rec.mastery>=0.78||rec.streak>=3)return "review";
+  return "reinforce";
+}
+/* 저장된 사유(옛 이름 포함)를 다섯 가지 중 하나로 맞춘다 */
+function reasonKindOf(raw,q){
+  if(raw==="retry"||raw==="weak")return "weak";
+  if(raw==="reinforce"||raw==="mix")return "reinforce";
+  if(raw==="review")return "review";
+  if(raw==="challenge")return challengeEligible()?"challenge":classifyReason(q);
+  if(raw==="fresh"||raw==="new")return "fresh";
+  return classifyReason(q);
+}
+function rlWeight(q,target,sessionCount,allowChallenge){
   if(sessionCount>=1)return 0;                            /* 한 차시에 같은 문제 중복 금지 */
+  if(isChallengeBand(q)&&!allowChallenge)return 0;        /* 조건 전에는 도전 금지 */
   var r=S.rl.byKey[qKey(q)],w;
   if(!r||!r.seen)w=3.0;                                   /* 새 유형 */
   else{
@@ -2475,14 +2565,16 @@ function seededRng(seed){
   return function(){a|=0;a=a+0x6D2B79F5|0;var x=Math.imul(a^a>>>15,1|a);
     x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};
 }
-function pickWeighted(target,counts,prevIdx,rng){
+function pickWeighted(target,counts,prevIdx,rng,allowChallenge){
   var total=0,ws=QUESTIONS.map(function(q){
-    var w=rlWeight(q,target,counts[q.qIdx]||0);
+    var w=rlWeight(q,target,counts[q.qIdx]||0,allowChallenge);
     if(q.qIdx===prevIdx)w*=0.05;                          /* 연속 출제 방지 */
     total+=w;return w;
   });
-  if(total<=0){ /* 남은 후보가 없을 때도 이미 나온 문제는 다시 뽑지 않는다 */
-    for(var u=0;u<QUESTIONS.length;u++)if(!counts[u])return u;
+  if(total<=0){ /* 남은 후보가 없을 때도 이미 나온 문제·도전 금지는 지킨다 */
+    for(var u=0;u<QUESTIONS.length;u++)
+      if(!counts[u]&&(allowChallenge||!isChallengeBand(QUESTIONS[u])))return u;
+    for(var v=0;v<QUESTIONS.length;v++)if(!counts[v])return v;
     return 0;
   }
   var x=rng()*total;
@@ -2518,42 +2610,47 @@ function setSlot(quiz,slot,qIdx,reason){
       seenBefore||!!(S.rl.byKey[qKey(QUESTIONS[qIdx])]||{}).seen,prevV);
   }
 }
-/* 남은 칸 채우기: 예약된 복습/강화를 먼저 앉히고 나머지는 가중치로 뽑는다.
-   복습·강화가 남은 칸의 60%를 넘지 않게 해 새 유형도 계속 섞인다. */
+/* 남은 칸 채우기 순서: 약점 예약 → 신규 유형 전부 먼저 → 도전(조건
+   충족 시 뒤쪽 최대 2개) → 강화·복습 예약 → 가중치 추첨.
+   반복 예약이 남은 칸의 60%를 넘지 않게 해 새 유형이 계속 섞인다 */
 function fillRemaining(quiz,target,rng){
   var answered=quiz.results.filter(Boolean).length;
   var slots=[];
-  for(var k=0;k<QUESTIONS.length;k++)if(!quiz.results[k]&&k!==quiz.i)slots.push(k);
+  for(var k=0;k<LESSON_Q;k++)if(!quiz.results[k]&&k!==quiz.i)slots.push(k);
   if(!slots.length)return;
+  var eligible=challengeEligible();
   var counts={};
   quiz.results.forEach(function(r){if(r)counts[r.q.qIdx]=(counts[r.q.qIdx]||0)+1;});
-  /* 이미 앉힌 복습/강화 칸은 고정한다 */
-  var fixed={},repeatN=0;
+  /* 이미 앉힌 예약 칸은 고정한다 */
+  var fixed={},repeatN=0,challengeN=0;
   slots.forEach(function(slot){
     var rs=quiz.slotReason[slot];
-    if(rs==="retry"||rs==="reinforce"){
+    if(rs==="retry"||rs==="weak"||rs==="reinforce"||rs==="review"||rs==="challenge"){
       fixed[slot]=true;repeatN++;
       counts[quiz.seq[slot]]=(counts[quiz.seq[slot]]||0)+1;
+      if(isChallengeBand(QUESTIONS[quiz.seq[slot]]))challengeN++;
     }
   });
   var repeatCap=Math.max(1,Math.ceil(slots.length*0.6));
-  /* 예약 처리: 틀린 유형 먼저, 그다음 맞은 유형 */
-  var dueSeen={};
-  var due=quiz.due.filter(function(d){
-      if(d.placed||dueSeen[d.qIdx])return false;dueSeen[d.qIdx]=true;return true;})
-    .sort(function(a,b){return (a.reason==="retry"?0:1)-(b.reason==="retry"?0:1)||a.dueAt-b.dueAt;});
-  due.forEach(function(d){
+  function placeAt(d,slot){
+    setSlot(quiz,slot,d.qIdx,reasonKindOf(d.reason,QUESTIONS[d.qIdx]));
+    d.slot=slot;fixed[slot]=true;repeatN++;
+    counts[d.qIdx]=(counts[d.qIdx]||0)+1;
+    if(isChallengeBand(QUESTIONS[d.qIdx]))challengeN++;
+    d.placed=true;
+  }
+  function placeDue(d){
+    if(d.placed||counts[d.qIdx])return;
+    if(isChallengeBand(QUESTIONS[d.qIdx])&&!eligible)return; /* 도전 예약은 조건까지 연기 */
+    if(repeatN>=repeatCap&&d.reason!=="retry"&&d.reason!=="weak")return;
     var j=d.dueAt-answered;                 /* 몇 문제 뒤에 나올지 */
     if(j>=slots.length){
-      if(d.reason==="retry")j=slots.length-1;  /* 끝부분에서 틀려도 이번 차시에 다시 */
-      else if(j>slots.length+2)return;         /* 강화는 너무 멀면 다음 차시로 */
+      if(d.reason==="retry"||d.reason==="weak")j=slots.length-1;
+      else if(j>slots.length+2)return;      /* 너무 멀면 다음 차시로 */
       else j=slots.length-1;
     }
-    if(repeatN>=repeatCap&&d.reason!=="retry")return;
-    if(counts[d.qIdx])return; /* 이번 차시에 이미 앉은 문제는 예약으로도 중복 출제하지 않는다 */
     j=Math.max(0,j);
-    var placed=-1;
-    for(var off=0;off<slots.length&&placed<0;off++){
+    for(var off=0;off<slots.length;off++){
       var cand=[j+off,j-off];
       for(var c=0;c<2;c++){
         var jj=cand[c];
@@ -2562,49 +2659,133 @@ function fillRemaining(quiz,target,rng){
         if(fixed[slot])continue;
         var prevSlot=jj>0?slots[jj-1]:(quiz.i>=0?quiz.i:-1);
         if(prevSlot>=0&&quiz.seq[prevSlot]===d.qIdx&&slots.length>1)continue;
-        placed=slot;break;
+        placeAt(d,slot);return;
       }
     }
-    if(placed<0)return;
-    setSlot(quiz,placed,d.qIdx,d.reason);d.slot=placed;
-    fixed[placed]=true;repeatN++;
-    counts[d.qIdx]=(counts[d.qIdx]||0)+1;
-    d.placed=true;
+  }
+  var dueSeen={};
+  var due=quiz.due.filter(function(d){
+      if(d.placed||dueSeen[d.qIdx])return false;dueSeen[d.qIdx]=true;return true;});
+  /* 신규 유형 목록을 먼저 세어 자리를 확보한다. 약점 예약이 아무리
+     많아도 아직 안 본 유형이 한 번씩 나오는 것을 막지 못한다 */
+  var unseen=QUESTIONS.filter(function(q){
+      return !counts[q.qIdx]&&!isChallengeBand(q)&&
+        !(S.rl.byKey[qKey(q)]||{}).seen;})
+    .map(function(q){return {q:q,key:rng()};})
+    .sort(function(a,b){
+      return bandScore(a.q.band)-bandScore(b.q.band)||a.key-b.key;})
+    .map(function(x){return x.q;});
+  var unseenReserve=Math.min(unseen.length,
+    slots.length-Object.keys(fixed).length);
+  /* 1) 약점 예약 먼저 앞쪽에 (신규 자리만큼은 비워 둔다) */
+  var weakPlaced=0;
+  due.filter(function(d){return d.reason==="retry"||d.reason==="weak";})
+     .sort(function(a,b){return a.dueAt-b.dueAt;})
+     .forEach(function(d){
+       if(weakPlaced>=slots.length-unseenReserve)return;
+       var before=repeatN;placeDue(d);
+       if(repeatN>before)weakPlaced++;
+     });
+  /* 2) 신규 유형은 반복보다 먼저 한 번씩: 기초부터, 영역이 섞이게 */
+  unseen.forEach(function(q){
+    for(var i=0;i<slots.length;i++){
+      if(fixed[slots[i]])continue;
+      setSlot(quiz,slots[i],q.qIdx,"fresh");
+      fixed[slots[i]]=true;counts[q.qIdx]=1;
+      return;
+    }
   });
-  /* 나머지 칸은 가중치 추첨 (새 유형·약한 유형·맞은 유형 모두 후보) */
+  /* 3) 도전은 조건을 만족한 뒤에만, 뒤쪽 칸에 최대 2개 */
+  if(eligible&&challengeN<2){
+    var chal=QUESTIONS.filter(function(q){
+        return isChallengeBand(q)&&!counts[q.qIdx]&&
+          classifyReason(q)==="challenge";})
+      .sort(function(a,b){
+        var ra=S.rl.byKey[qKey(a)],rb=S.rl.byKey[qKey(b)];
+        return ((ra&&ra.seen)?1:0)-((rb&&rb.seen)?1:0);});
+    var late=[7,9,6,8,5,4];
+    chal.forEach(function(q){
+      if(challengeN>=2)return;
+      for(var i=0;i<late.length;i++){
+        var slot=late[i];
+        if(slot>=LESSON_Q||fixed[slot]||quiz.results[slot])continue;
+        setSlot(quiz,slot,q.qIdx,"challenge");
+        fixed[slot]=true;counts[q.qIdx]=1;challengeN++;
+        return;
+      }
+    });
+  }
+  /* 4) 강화·복습 예약 */
+  due.filter(function(d){return d.reason!=="retry"&&d.reason!=="weak";})
+     .sort(function(a,b){return a.dueAt-b.dueAt;}).forEach(placeDue);
+  /* 5) 나머지 칸은 가중치 추첨 (도전은 조건·개수·위치를 모두 지킬 때만) */
   slots.forEach(function(slot,idx){
     if(fixed[slot])return;
     var prevIdx=idx>0?quiz.seq[slots[idx-1]]:(quiz.i>=0?quiz.seq[quiz.i]:-1);
-    var qIdx=pickWeighted(target,counts,prevIdx,rng);
+    var allowChal=eligible&&challengeN<2&&slot>=4;
+    var qIdx=pickWeighted(target,counts,prevIdx,rng,allowChal);
     counts[qIdx]=(counts[qIdx]||0)+1;
-    var rec=S.rl.byKey[qKey(QUESTIONS[qIdx])];
-    /* 출제 이유를 뽑는 시점에 확정한다: 처음 보는 유형은 신규 출제,
-       틀렸거나 숙련도가 낮은 유형은 약점 공략, 맞혔던 유형은 강화학습 */
-    setSlot(quiz,slot,qIdx,!rec||!rec.seen?"new"
-      :(!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce");
+    if(isChallengeBand(QUESTIONS[qIdx]))challengeN++;
+    setSlot(quiz,slot,qIdx,classifyReason(QUESTIONS[qIdx]));
   });
 }
 function initialSeq(ability){
   /* 홈 미리보기와 실제 시작이 같도록 차시+누적 답수 기준 고정 난수 */
   var rng=seededRng(Math.min(S.lesson,93)*100003+S.rl.total*9176+S.level*131);
-  var quiz={i:-1,results:[],seq:new Array(QUESTIONS.length),slotReason:{},
+  var quiz={i:-1,results:[],seq:new Array(LESSON_Q),slotReason:{},
             variants:{},states:{},due:S.rl.pending.map(function(d){
               return {qIdx:d.qIdx,dueAt:d.dueAt,reason:d.reason,placed:false};})};
   fillRemaining(quiz,ability,rng);
-  /* 마지막 안전장치: 어떤 경로로든 중복·빈 칸이 생기면 아직 안 나온
-     문제로 바꿔 한 차시 10문항이 전부 서로 다른 문제가 되게 한다 */
-  var inSeq={},missing=[];
-  quiz.seq.forEach(function(x){if(x!=null)inSeq[x]=true;});
-  for(var mi=0;mi<QUESTIONS.length;mi++)if(!inSeq[mi])missing.push(mi);
+  /* 마지막 안전장치: 중복·빈 칸이 생기면 아직 안 나온 문제로 바꾸되,
+     도전 금지 조건과 도전 최대 2개는 여기서도 지킨다 */
+  var eligible=challengeEligible(),inSeq={},challengeN=0;
+  quiz.seq.forEach(function(x){
+    if(x!=null){inSeq[x]=true;
+      if(isChallengeBand(QUESTIONS[x]))challengeN++;}
+  });
+  var missing=[];
+  for(var mi=0;mi<QUESTIONS.length;mi++)
+    if(!inSeq[mi]&&(eligible&&challengeN<2||!isChallengeBand(QUESTIONS[mi])))
+      missing.push(mi);
   var seenOnce={};
   quiz.seq.forEach(function(x,slot){
     if(x==null||seenOnce[x]){
-      if(missing.length)setSlot(quiz,slot,missing.shift(),quiz.slotReason[slot]||"new");
+      if(missing.length){
+        var mq=missing.shift();
+        setSlot(quiz,slot,mq,classifyReason(QUESTIONS[mq]));
+        if(isChallengeBand(QUESTIONS[mq]))challengeN++;
+      }
     }else seenOnce[x]=true;
+  });
+  /* 세트에 들어간 예약은 처리된 것으로 본다. 못 들어간 예약(도전 연기,
+     신규 우선으로 밀린 반복)은 다음 차시까지 그대로 남는다 */
+  quiz.due.forEach(function(d){
+    if(quiz.seq.indexOf(d.qIdx)>=0)d.placed=true;
   });
   quiz._variants=quiz.variants;quiz._slotReason=quiz.slotReason;quiz._due=quiz.due;
   initialSeq._last=quiz;
   return quiz.seq.slice();
+}
+/* 조건을 못満た하는데 도전 문제가 앉아 있으면(옛 저장본, 숙련도 하락)
+   아직 안 푼 칸만 기초·기본 문제로 바꿔 도전이 나오지 않게 한다 */
+function sanitizeChallengeSlots(seq,slotReason,results,variants,states){
+  if(!seq||challengeEligible())return;
+  var used={};
+  seq.forEach(function(x){if(x!=null)used[x]=true;});
+  var repl=QUESTIONS.filter(function(q){
+      return !used[q.qIdx]&&!isChallengeBand(q);})
+    .sort(function(a,b){
+      return rlWeight(b,2,0,false)-rlWeight(a,2,0,false);});
+  seq.forEach(function(x,slot){
+    if(x==null||!isChallengeBand(QUESTIONS[x]))return;
+    if(results&&results[slot])return;       /* 이미 푼 문제는 그대로 둔다 */
+    if(!repl.length)return;
+    var q=repl.shift();
+    seq[slot]=q.qIdx;
+    if(slotReason)slotReason[slot]=classifyReason(q);
+    if(variants)variants[slot]=makeVariant(q,!!(S.rl.byKey[qKey(q)]||{}).seen,null);
+    if(states)delete states[slot];
+  });
 }
 function adaptAfterAnswer(quiz,q,ok){
   var bs=bandScore(q.band),before=quiz.ability;
@@ -2625,22 +2806,20 @@ function adaptAfterAnswer(quiz,q,ok){
     rec.wrong++;rec.lapses++;rec.streak=0;rec.lastOk=false;
     rec.mastery*=0.4;
   }
-  /* 내일 세트 예약: 틀린 유형은 앞쪽에, 맞은 유형도 섞어서.
-     같은 유형은 내일 한 번만, 틀린 예약이 강화 예약을 이긴다. */
-  var reason=ok?"reinforce":"retry";
-  var already=S.rl.pending.some(function(d){return d.qIdx===q.qIdx;});
-  if(!ok)S.rl.pending=S.rl.pending.filter(function(d){return d.qIdx!==q.qIdx;});
-  if(!ok||!already)
-    S.rl.pending.push({qIdx:q.qIdx,dueAt:ok?4:1,reason:reason,placed:false});
+  /* 내일 세트 예약: 틀리면 약점으로 앞쪽에, 맞히면 강화로 섞고,
+     숙련도가 높으면 복습으로 뒤쪽에서 다시 확인한다.
+     같은 유형은 내일 한 번만, 새 예약이 옛 예약을 이긴다. */
+  var reason=!ok?"weak"
+    :(rec.mastery>=0.78||rec.streak>=3)?"review":"reinforce";
+  S.rl.pending=S.rl.pending.filter(function(d){return d.qIdx!==q.qIdx;});
+  S.rl.pending.push({qIdx:q.qIdx,
+    dueAt:reason==="weak"?1:reason==="review"?7:4,
+    reason:reason,placed:false});
   quiz.lastSchedule={q:q,ok:ok,gap:0,inSession:false,
     mastery:Math.round(rec.mastery*100)};
   var np=nextUnanswered(quiz,quiz.i);
   quiz.nextQ=np>=0?QUESTIONS[quiz.seq[np]]:null;
-  quiz.nextReason=np>=0?(quiz.slotReason[np]||"new"):"new";
-  if(quiz.nextReason==="mix"&&quiz.nextQ){
-    var nr=S.rl.byKey[qKey(quiz.nextQ)];
-    quiz.nextReason=nr&&!nr.lastOk?"retry":"reinforce";
-  }
+  quiz.nextReason=np>=0?reasonKindOf(quiz.slotReason[np],quiz.nextQ):"fresh";
   quiz.adaptNote=!quiz.nextQ?"stay"
     :bandScore(quiz.nextQ.band)>bs?"up"
     :bandScore(quiz.nextQ.band)<bs&&!ok?"down":"stay";
@@ -2649,7 +2828,7 @@ function adaptAfterAnswer(quiz,q,ok){
    학습하기 버튼을 눌러도 똑같이 이 상태 그대로 이어진다 */
 function quizInProgress(){
   return !!(S.quiz&&S.quiz.lesson===Math.min(S.lesson,93)&&
-    S.quiz.results.filter(Boolean).length<QUESTIONS.length);
+    S.quiz.results.filter(Boolean).length<LESSON_Q);
 }
 function startQuiz(){
   closeSheet();
@@ -2659,7 +2838,13 @@ function startQuiz(){
   clearQuizOverlays();
   if(S.hearts<=0)refillHearts();
   if(quizInProgress()){
-    /* 나가기 전에 풀던 문제·답·콤보·XP를 그대로 이어서 보여준다 */
+    /* 나가기 전에 풀던 문제·답·콤보·XP를 그대로 이어서 보여준다.
+       단, 숙련도가 떨어져 도전 조건을 못 채우면 남은 도전 문제는 뺀다 */
+    sanitizeChallengeSlots(S.quiz.seq,S.quiz.slotReason,S.quiz.results,
+      S.quiz.variants,S.quiz.states);
+    if(S.dayPlan&&S.dayPlan.lesson===S.quiz.lesson)
+      sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,
+        S.quiz.results,S.dayPlan.variants,null);
     S.quiz.advancing=false;
     show("quiz");renderQuestion();saveHistory();
     return;
@@ -2667,25 +2852,27 @@ function startQuiz(){
   var lesson=Math.min(S.lesson,93),ability=initialAbility(lesson);
   if(!S.dayPlan||S.dayPlan.lesson!==lesson){
     /* 하루 세트는 시작할 때 한 번만 정해지고 그날은 바뀌지 않는다.
-       어제 쌓인 복습/강화 예약이 오늘 세트에 반영된다. */
+       어제 쌓인 약점·강화·복습 예약이 오늘 세트에 반영되고, 신규
+       우선·도전 연기로 못 들어간 예약은 다음 차시까지 남는다. */
     var seq0=initialSeq(ability),plan0=initialSeq._last||{};
-    S.rl.pending=[];
+    S.rl.pending=(plan0._due||[]).filter(function(d){return !d.placed;})
+      .map(function(d){return {qIdx:d.qIdx,dueAt:d.dueAt,reason:d.reason,placed:false};});
     S.dayPlan={lesson:lesson,seq:seq0,slotReason:plan0._slotReason||{},
                variants:plan0._variants||{}};
   }
-  /* 예전 저장본의 mix 사유는 오늘 풀기 전 기록으로 확정해 둔다 */
+  /* 옛 저장본의 도전 문제는 조건을 못 채우면 빼고, 사유 이름도
+     신규·약점·강화·복습·도전 다섯 가지로 맞춰 둔다 */
+  sanitizeChallengeSlots(S.dayPlan.seq,S.dayPlan.slotReason,null,
+    S.dayPlan.variants,null);
   Object.keys(S.dayPlan.slotReason||{}).forEach(function(slot){
-    if(S.dayPlan.slotReason[slot]!=="mix")return;
     var qq=QUESTIONS[S.dayPlan.seq[slot]];if(!qq)return;
-    var rec=S.rl.byKey[qKey(qq)];
-    S.dayPlan.slotReason[slot]=(!rec||!rec.seen)?"new"
-      :(!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce";
+    S.dayPlan.slotReason[slot]=reasonKindOf(S.dayPlan.slotReason[slot],qq);
   });
   var seq=S.dayPlan.seq.slice(),plan={_slotReason:S.dayPlan.slotReason,
       _variants:S.dayPlan.variants,_due:[]};
   S.quiz={i:0,correct:0,combo:0,best:0,xp:0,results:[],selected:null,orderPicked:[],
     checked:false,advancing:false,lesson:lesson,ability:ability,seq:seq,
-    weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"new",states:[],
+    weak:{},weakType:{},adaptNote:"stay",nextQ:null,nextReason:"fresh",states:[],
     slotReason:plan._slotReason||{},variants:plan._variants||{},
     due:(plan._due||[]).filter(function(d){return !d.placed}),lastSchedule:null};
   show("quiz");renderQuestion();saveHistory();
@@ -2699,24 +2886,16 @@ function refillHearts(){
 function qMetaHtml(q){
   return '<span class="pill y">'+t("lesson",{n:S.quiz.lesson})+' · '+bandLabel(q.band)+' · '+t("levelRange",{n:S.level})+'</span>';
 }
-/* 이 문제가 나온 이유: 예약된 틀린 유형(retry)과 약한 유형(weak)은
-   약점 공략, 맞혔던 유형의 재출제(reinforce)는 강화학습, 처음 보는
-   유형(new)은 신규 출제. 사유는 출제 시점에 확정되므로 답을 푼 뒤
-   기록이 바뀌어도 배지는 바뀌지 않는다. 예전 저장본의 mix는 시작할 때
-   weak/reinforce로 바꿔 두고, 풀다 만 예전 차시의 mix는 강화학습으로
-   고정한다. 사유가 아예 없을 때만 유형 기록으로 가른다 */
+/* 이 문제가 나온 이유: 출제 시점에 확정된 신규·약점·강화·복습·도전
+   중 하나다. 답을 푼 뒤 기록이 바뀌어도 배지는 바뀌지 않는다.
+   사유가 없거나 옛 이름이면 기록으로 가른다 */
 function slotReasonKind(q){
   var raw=(S.quiz&&S.quiz.slotReason)?S.quiz.slotReason[S.quiz.i]:null;
-  if(raw==="retry"||raw==="weak")return "weak";
-  if(raw==="reinforce"||raw==="mix")return "reinforce";
-  if(raw==="new")return "fresh";
-  var rec=S.rl.byKey[qKey(q)];
-  if(!rec||!rec.seen)return "fresh";
-  return (!rec.lastOk||rec.mastery<0.45)?"weak":"reinforce";
+  return reasonKindOf(raw,q);
 }
 function qTypeHtml(q){
   var kind=slotReasonKind(q);
-  var cls=kind==="weak"?"r":kind==="reinforce"?"b":"y";
+  var cls={fresh:"y",weak:"r",reinforce:"b",review:"g",challenge:"o"}[kind]||"y";
   return '<span class="pill p q-type-pill">'+typeNoLabel(q)+' · '+typeLabel(q.type)+'</span>'+
     '<button type="button" class="pill q-reason '+cls+'" data-reason="'+kind+
     '" title="'+reasonText(kind,true)+'" aria-label="'+
@@ -2724,7 +2903,7 @@ function qTypeHtml(q){
     reasonText(kind,false)+'</button>';
 }
 function nextUnanswered(quiz,from){
-  for(var k=from+1;k<QUESTIONS.length;k++)if(!quiz.results[k])return k;
+  for(var k=from+1;k<LESSON_Q;k++)if(!quiz.results[k])return k;
   for(var j=0;j<from;j++)if(!quiz.results[j])return j;
   return -1;
 }
@@ -2803,7 +2982,7 @@ function renderQuizNav(){
   var goLabel={ko:"{n}번 문제로 이동",en:"Go to question {n}",zh:"转到第{n}题",ja:"{n}問目へ移動",
     vi:"Đến câu {n}",th:"ไปข้อที่ {n}",mn:"{n}-р асуулт руу очих",fr:"Aller à la question {n}"}[S.lang]||"{n}";
   var html="";
-  for(var k=0;k<QUESTIONS.length;k++){
+  for(var k=0;k<LESSON_Q;k++){
     var cls="q-seg";
     if(quiz.results[k])cls+=quiz.results[k].ok?" ok":" bad";
     if(k===quiz.i)cls+=" now";
@@ -2812,11 +2991,11 @@ function renderQuizNav(){
       (k===quiz.i?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
   }
   nav.innerHTML=html;
-  nav.setAttribute("aria-label",(quiz.i+1)+" / "+QUESTIONS.length);
+  nav.setAttribute("aria-label",(quiz.i+1)+" / "+LESSON_Q);
 }
 function goToQuestion(pos){
   var quiz=S.quiz;
-  if(!quiz||quiz.advancing||pos===quiz.i||pos<0||pos>=QUESTIONS.length)return;
+  if(!quiz||quiz.advancing||pos===quiz.i||pos<0||pos>=LESSON_Q)return;
   stopQTimer(true); /* 옮겨 간 문제의 남은 시간은 그대로 보관한다 */
   saveCurrentState();
   clearQuizOverlays();
@@ -3272,7 +3451,7 @@ function renderLessonResult(rep,isReplay){
   if(isReplay){
     var d=lessonData(rep.lesson);
     $("#result-sub").innerHTML=(d?lessonThemeText(d)+" · "+bandLabel(d.band)+"<br>":"")+
-      t("correctOf",{a:rep.correct,b:QUESTIONS.length});
+      t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||LESSON_Q});
   }else{
     var nextData=lessonData(Math.min(S.lesson,93));
     $("#result-sub").innerHTML=t("resultSub",{n:rep.lesson})+"<br>"+
@@ -3281,7 +3460,7 @@ function renderLessonResult(rep,isReplay){
   }
   countUp($("#r-xp"),rep.xp,"");
   countUp($("#r-acc"),acc,"%");
-  $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:QUESTIONS.length});
+  $("#r-acc-sub").textContent=t("correctOf",{a:rep.correct,b:(rep.results||[]).filter(Boolean).length||LESSON_Q});
   $("#r-combo").textContent=rep.best;
   /* every question 1-10: number, type name, OX, and beside it the
      숙련도 percent from the feedback shown right after answering */
@@ -3347,7 +3526,7 @@ function openLessonReport(n){
 }
 function finishQuiz(){
   stopQTimer(false);
-  var quiz=S.quiz,acc=Math.round(quiz.correct/QUESTIONS.length*100);
+  var quiz=S.quiz,acc=Math.round(quiz.correct/LESSON_Q*100);
   S.dayPlan=null; /* 오늘 세트 종료: 쌓인 예약이 내일 세트가 된다 */
   S.ability=quiz.ability;
   var weakAreas=Object.keys(quiz.weak).sort(function(a,b){return quiz.weak[b]-quiz.weak[a];});

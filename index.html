@@ -857,17 +857,16 @@ html,body{overflow-x:clip;max-width:100%}
 .top-settings svg{width:21px;height:21px;flex:none}
 .top-settings:active{transform:scale(.94)}
 /* 설정 버튼이 있던 히어로 오른쪽 자리: 원래 모양의 작은 신호등
-   (아주 연한 보라색 알약 틀 안에 빨강·노랑·초록 불), 그 밑에 달성 가능성 퍼센티지만
-   두 줄로 보여준다. 점수·'가능' 같은 다른 표시는 두지 않는다.
-   틀 바탕 농도는 미리보기 바탕(#ece5fb) 수준으로 연하게 맞춘다 */
+   (검정색 알약 틀 안에 빨강·노랑·초록 불), 그 밑에 달성 가능성 퍼센티지만
+   두 줄로 보여준다. 점수·'가능' 같은 다른 표시는 두지 않는다 */
 .hero-actions{flex:none;align-self:flex-start;display:flex;align-items:center}
 .goal-signal{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:1px}
 .signal-lights{flex:none;display:flex;align-items:center;gap:6px;
-  background:#ece5fb;border-radius:999px;padding:6px 9px}
+  background:#000;border-radius:999px;padding:6px 9px}
 .signal-lights i{width:12px;height:12px;border-radius:50%;opacity:.3}
 .signal-lights i.r{background:#ff4b4b}.signal-lights i.y{background:#ffc800}
 .signal-lights i.g{background:#3ecf5a}
-.signal-lights i.on{opacity:1;box-shadow:0 0 0 2px rgba(126,63,242,.45)}
+.signal-lights i.on{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 /* 퍼센티지는 켜진 신호등 색으로 크고 강하게: 초록이면 초록,
    성취가 안 되면 노랑·빨강으로 (보라 바탕 위라 밝은 색으로).
    위 줄의 '달성 가능성'은 조그맣게 */

@@ -177,6 +177,9 @@ h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;word-b
 .q-seg.now::before{height:13px;box-shadow:0 0 0 3px var(--green-bg)}
 .q-seg.now:not(.ok):not(.bad)::before{background:var(--purple)}
 .q-seg:active::before{height:15px}
+/* current question number, small inside the coloured segment only */
+.q-seg-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:9.5px;font-weight:900;line-height:1;pointer-events:none}
 .iconbtn{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#a79fc0}
 .iconbtn svg{width:22px;height:22px}
 /* lesson title centred, quit X at the far right end of the same line */
@@ -2530,7 +2533,8 @@ function renderQuizNav(){
     if(quiz.results[k])cls+=quiz.results[k].ok?" ok":" bad";
     if(k===quiz.i)cls+=" now";
     html+='<button type="button" class="'+cls+'" data-pos="'+k+'" aria-label="'+
-      goLabel.replace("{n}",k+1)+'"></button>';
+      goLabel.replace("{n}",k+1)+'"'+(k===quiz.i?' aria-current="true"':'')+'>'+
+      (k===quiz.i?'<span class="q-seg-num" aria-hidden="true">'+(k+1)+'</span>':'')+'</button>';
   }
   nav.innerHTML=html;
   nav.setAttribute("aria-label",(quiz.i+1)+" / "+QUESTIONS.length);
